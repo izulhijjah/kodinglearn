@@ -1,4 +1,4 @@
-name: Deploy CodingLearn to GitHub Pages
+name: Deploy Kodinglearn to GitHub Pages
 
 on:
   push:
@@ -28,11 +28,19 @@ jobs:
         uses: actions/configure-pages@v5
 
       - name: Build static site
+        shell: bash
+        env:
+          CLOUDFLARE_API_URL: ${{ secrets.CLOUDFLARE_API_URL }}
         run: |
-          test -s firebase-config.js
+          if [[ -z "$CLOUDFLARE_API_URL" ]]; then
+            echo "::warning::Cloudflare Worker URL is missing. The site will deploy, but online sessions and rankings will remain disabled until the repository secret CLOUDFLARE_API_URL is configured."
+            echo "Cloudflare Worker is not configured. Online sessions and rankings are disabled until the repository secret \`CLOUDFLARE_API_URL\` is added." >> "$GITHUB_STEP_SUMMARY"
+          fi
           mkdir -p dist
           cp index.html dist/index.html
-          cp firebase-config.js dist/firebase-config.js
+          CLOUDFLARE_API_URL="$CLOUDFLARE_API_URL" \
+            node -e 'const fs=require("node:fs"); fs.writeFileSync("dist/config.js", "window.CODINGLEARN_CONFIG = " + JSON.stringify({apiBaseUrl:process.env.CLOUDFLARE_API_URL}) + ";\n");'
+          cp cloudflare-client.js dist/cloudflare-client.js
 
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v3

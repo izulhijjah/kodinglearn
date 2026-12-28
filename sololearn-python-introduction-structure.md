@@ -1,12 +1,12 @@
 # Struktur Kursus Introduction to Python
 
 **Sumber referensi:** [Sololearn — Introduction to Python](https://www.sololearn.com/en/learn/courses/python-introduction)  
-**Kursus CodingLearn:** [index.html](./index.html) · [sololearn-python-introduction.html](./sololearn-python-introduction.html)
+**Kursus Kodinglearn:** [index.html](./index.html) · [sololearn-python-introduction.html](./sololearn-python-introduction.html)
 **Bahasa:** Indonesia · **Level:** Pemula
 
 ## Struktur materi
 
-Kursus Sololearn yang menjadi referensi mencantumkan 34 pelajaran dan tujuh topik utama. Isi kursus aslinya dimuat dinamis; CodingLearn menggunakan materi dan soal contoh buatan sendiri, bukan salinan konten Sololearn.
+Kursus Sololearn yang menjadi referensi mencantumkan 34 pelajaran dan tujuh topik utama. Isi kursus aslinya dimuat dinamis; Kodinglearn menggunakan materi dan soal contoh buatan sendiri, bukan salinan konten Sololearn.
 
 1. **Foundational Concepts** — dasar program Python
 2. **Strings** — teks dan karakter
@@ -16,7 +16,7 @@ Kursus Sololearn yang menjadi referensi mencantumkan 34 pelajaran dan tujuh topi
 6. **Lists** — kumpulan nilai dan indeks
 7. **Functions** — fungsi bawaan dan fungsi buatan sendiri
 
-## Konten CodingLearn
+## Konten Kodinglearn
 
 Halaman interaktif mengelompokkan materi menjadi empat modul. Setiap modul memiliki Lesson, Practice, Quiz, dan Exam.
 
@@ -29,40 +29,71 @@ Halaman interaktif mengelompokkan materi menjadi empat modul. Setiap modul memil
 
 Saat ini terdapat **16 unit reguler dan 4 exam (20 unit seluruhnya)**. Setiap exam terdiri dari 10 soal Easy, 10 Medium, dan 10 Hard. Dengan 52 soal reguler, jumlah keseluruhan adalah **172 soal contoh**.
 
-Jenis soal mencakup pilihan ganda dan menulis kode Python. Setiap jawaban mendapat umpan balik, dan halaman menampilkan nilai setelah seluruh soal unit diselesaikan. Editor memberi warna sintaks dan menyimpan draft serta jawaban pada akun. Pemeriksaan kode saat ini menggunakan pola jawaban dan **tidak menjalankan interpreter Python**.
+Jenis soal mencakup pilihan ganda dan menulis kode Python. Setiap jawaban mendapat umpan balik, dan halaman menampilkan nilai setelah seluruh soal unit diselesaikan. Editor memberi warna sintaks dan menyimpan draft serta jawaban di penyimpanan lokal browser. Pemeriksaan kode menggunakan pola jawaban dan **tidak menjalankan interpreter Python**.
 
-## Akun, progres, dan ranking
+## Sesi, progres, dan ranking
 
-Autentikasi dan penyimpanan menggunakan Firebase Authentication, Cloud Firestore, dan Firebase Storage:
+- Tidak ada Firebase atau login email. Sebelum memulai sesi, halaman membuat kode lokal enam karakter dari `0–9` dan `A–Z`; kode ditampilkan di halaman, diperiksa di browser, dan otomatis diperbarui setelah kedaluwarsa satu menit. Checkbox “I'm not a robot” hanya tampilan/cek lokal, bukan reCAPTCHA resmi. OTP dan checkbox dapat dilihat atau dilewati, jadi **bukan autentikasi keamanan**. Setiap browser membuat ID pengunjung anonim; menghapus data situs atau berganti perangkat membuat identitas baru.
+- Progres, jawaban, dan draft belajar disimpan di browser. Progres tidak tersinkron antarperangkat dan tidak dikirim ke Worker.
+- Tanpa URL Cloudflare Worker, kursus tetap dapat dipakai dalam mode lokal. Profil dan foto lokal disimpan di browser; ranking online tidak tersedia.
+- Dengan Worker yang dikonfigurasi, nama, kelas, deskripsi, foto, dan ringkasan skor disimpan bersama di Cloudflare D1/R2. Foto lokal memakai IndexedDB browser, sedangkan foto yang dibagikan ke ranking memerlukan Worker dan bucket R2.
+- Ranking hanya menampilkan pengunjung dengan heartbeat dalam **75 detik terakhir**. Halaman mengirim heartbeat setiap 20 detik selama tab aktif dan saat tab kembali terlihat.
+- Skor dinilai di browser dan dikirim sebagai ringkasan; pengguna dapat memalsukan skor. Ranking belum anti-cheat dan tidak cocok untuk sertifikasi atau hadiah.
+- Filter nama/kelas dan preview Markdown tetap tersedia. Preview mendukung heading, daftar, bold, italic, inline code, dan tautan HTTP(S).
 
-- Masuk dengan Google atau tautan masuk sekali pakai yang dikirim melalui email. Tautan email harus dibuka pada browser yang sama.
-- Progres, jawaban, dan draft disimpan per akun; unit yang belum selesai dapat dilanjutkan.
-- Nilai exam disimpan sebagai attempt. Ranking menjumlahkan jawaban benar dari unit reguler yang selesai dan seluruh attempt exam; jumlah exam menjadi pemecah seri.
-- Ranking menampilkan akun Firebase yang emailnya terverifikasi, dengan penanda emas, perak, perunggu, atau default; filter nama dan kelas tersedia. Profil publik berisi foto, nama, level, kelas, skor, dan preview deskripsi Markdown; alamat email tidak disimpan di profil publik.
-- Pengaturan akun mendukung foto PNG/JPG/WebP hingga 2 MB, nama, kelas 7A–7K/8A–8K/9A–9K, deskripsi Markdown, logout, dan penghapusan akun CodingLearn beserta progres/nilai.
-- Ranking diperbarui dengan polling setiap 20 detik. Preview Markdown mendukung heading, daftar, bold, italic, inline code, dan tautan HTTP(S).
-- [Firestore Rules](./firebase/firestore.rules) membatasi profil dan progres ke akun pemilik, serta hanya membuka profil ranking untuk pengguna terverifikasi. [Storage Rules](./firebase/storage.rules) membatasi foto ke pemilik akun.
+Cloudflare memiliki kuota dan batas pemakaian pada paket gratis; paket gratis bukan layanan tanpa batas atau jaminan gratis selamanya. Periksa batas dan ketentuan Cloudflare terbaru sebelum membuka Worker untuk penggunaan publik berskala besar.
 
-> **Batas keamanan demo:** penilaian reguler dan exam masih dilakukan di browser. Pengguna dapat mengubah skor miliknya sendiri; ranking belum anti-cheat dan tidak cocok untuk sertifikasi atau hadiah. Skor tepercaya membutuhkan grading server-side dengan answer key yang tidak dikirim ke browser.
+> **Penting:** OTP yang ditampilkan pada halaman dan divalidasi oleh JavaScript tidak dapat mengamankan akun atau data. Checkbox tanpa verifikasi layanan juga bukan reCAPTCHA dan tidak mendeteksi bot. OTP sungguhan harus diverifikasi oleh backend dan dikirim melalui kanal terpisah. Implementasi lokal ini tidak mengirim email dan tidak membuktikan identitas pengunjung.
 
-## Menjalankan dan mengonfigurasi
+## Menyiapkan backend Cloudflare (opsional)
 
-1. Buat project Firebase, aktifkan **Authentication** dengan provider Google dan **Email link**, buat database **Cloud Firestore**, lalu aktifkan **Firebase Storage**.
-2. Tambahkan `izulhijjah.github.io` ke daftar **Authorized domains** Firebase Authentication. Untuk link email, pastikan alamat `https://izulhijjah.github.io/kodinglearn/` diizinkan sebagai URL lanjutan. Google OAuth dikonfigurasi melalui provider Google di Firebase Console.
-3. Deploy aturan keamanan dari root repository dengan Firebase CLI: jalankan `firebase use --add` untuk memilih project, lalu `firebase deploy --only firestore:rules,storage`. Konfigurasi path aturan berada di [`firebase.json`](./firebase.json).
-4. Konfigurasi aplikasi web berada di [`firebase-config.js`](./firebase-config.js) dan ikut dipublikasikan bersama halaman. Nilai konfigurasi Firebase Web memang dapat dilihat oleh pengunjung; jangan taruh service-account key atau rahasia server di file ini. Jalankan `python -m http.server 8000` untuk uji lokal, lalu buka `http://localhost:8000/`; jangan gunakan `file://` untuk login.
-5. Di **Settings → Pages → Build and deployment**, pilih **GitHub Actions** sebagai source agar deploy Jekyll dari branch tidak menimpa artifact. Workflow menyalin `index.html` dan `firebase-config.js`; tidak perlu menambahkan GitHub Actions Variables. Jalankan ulang [deploy-pages.yml](./.github/workflows/deploy-pages.yml) setelah perubahan.
+Backend hanya diperlukan untuk ranking bersama, profil/foto lintas pengunjung, dan deteksi siapa yang sedang online. Belajar dan progres lokal tetap dapat dipakai tanpa langkah ini.
 
-Data akun dan progres lama di Supabase tidak otomatis dipindahkan. Pengguna perlu masuk/mendaftar lagi melalui Firebase.
+1. Pasang Wrangler dan autentikasi:
+
+   ```powershell
+   npm install --global wrangler
+   wrangler login
+   ```
+
+2. Buat database D1:
+
+   ```powershell
+   wrangler d1 create kodinglearn
+   ```
+
+   Salin `database_id` dari output ke `database_id` pada [`wrangler.toml`](./wrangler.toml), menggantikan `REPLACE_WITH_DATABASE_ID`.
+
+3. Terapkan skema tabel dan buat bucket avatar:
+
+   ```powershell
+   wrangler d1 migrations apply kodinglearn --remote
+   wrangler r2 bucket create kodinglearn-avatars
+   ```
+
+4. Atur secret sesi, lalu deploy Worker dari folder repository:
+
+   ```powershell
+   wrangler secret put SESSION_SECRET
+   wrangler deploy
+   ```
+
+   Masukkan secret acak yang panjang saat diminta. Jangan simpan secret di Git. `ALLOWED_ORIGINS` di [`wrangler.toml`](./wrangler.toml) harus mencakup origin Pages dan origin lokal yang digunakan; nilainya berupa origin tanpa path atau garis miring di akhir. Pastikan binding D1 bernama `DB` dan binding bucket R2 bernama `AVATARS` tetap cocok dengan konfigurasi.
+
+5. Salin URL Worker hasil deploy, misalnya `https://kodinglearn-api.<akun>.workers.dev`, ke GitHub Actions secret `CLOUDFLARE_API_URL` pada repository Pages. Jalankan workflow [`deploy-pages.yml`](./.github/workflows/deploy-pages.yml) untuk membangun dan menerbitkan situs.
+
+6. Untuk uji lokal, salin [`config.example.js`](./config.example.js) menjadi `config.js`, ganti URL contoh dengan URL Worker, lalu jalankan `python -m http.server 8000` dan buka `http://localhost:8000/`. `config.js` diabaikan Git. Jika URL Worker dikosongkan, aplikasi menggunakan mode lokal.
+
+Pastikan origin produksi tepat, database migration sudah diterapkan, dan secret `SESSION_SECRET` sudah ada sebelum menguji ranking. Jika bucket R2 belum tersedia atau binding `AVATARS` salah, unggah foto untuk ranking online akan mengembalikan error konfigurasi; foto di mode lokal tidak memerlukan R2.
 
 ## Fitur antarmuka
 
 - Bar progres hijau beranimasi, animasi typing untuk prompt, dan pewarnaan sintaks kode.
 - Dropdown kelas memiliki animasi, indikator kelas, filter, serta navigasi keyboard.
 - Efek suara interaksi dapat dinyalakan atau dimatikan.
-- Dashboard menampilkan status belajar, jumlah poin, exam yang diselesaikan, dan ranking.
+- Dashboard menampilkan status belajar, jumlah poin, exam yang diselesaikan, dan ranking pengunjung online.
 - Preferensi gerakan dikurangi mengikuti pengaturan `prefers-reduced-motion` perangkat.
 
 ## Catatan sumber
 
-Jumlah 34 pelajaran dan tujuh topik di atas mengacu pada halaman kursus Sololearn. Unit, penjelasan, latihan, dan exam di CodingLearn adalah konten contoh orisinal dan tidak mengklaim mencakup seluruh kurikulum Sololearn.
+Jumlah 34 pelajaran dan tujuh topik di atas mengacu pada halaman kursus Sololearn. Unit, penjelasan, latihan, dan exam di Kodinglearn adalah konten contoh orisinal dan tidak mengklaim mencakup seluruh kurikulum Sololearn.

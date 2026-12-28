@@ -1,0 +1,17 @@
+name = "kodinglearn-api"
+main = "cloudflare/worker.js"
+compatibility_date = "2026-12-28"
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGINS = "https://izulhijjah.github.io,http://localhost:8000,http://127.0.0.1:8000"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kodinglearn"
+database_id = "REPLACE_WITH_DATABASE_ID"
+migrations_dir = "cloudflare/migrations"
+
+[[r2_buckets]]
+binding = "AVATARS"
+bucket_name = "kodinglearn-avatars"

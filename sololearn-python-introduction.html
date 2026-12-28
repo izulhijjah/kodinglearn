@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
-  <title>CodingLearn | Python for Beginners</title>
+  <title>Kodinglearn | Python for Beginners</title>
   <style>
     :root {
       color-scheme: light;
@@ -375,12 +375,10 @@
     .auth-card { max-width: 620px; margin: 40px auto; }
     .auth-card h1 { margin-top: 8px; }
     .auth-card > p { color: #667789; }
-    .auth-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 22px; }
+    .auth-grid { display: grid; grid-template-columns: 1fr; gap: 18px; margin-top: 22px; }
     .auth-option { padding: 18px; border: 1px solid var(--line); border-radius: 8px; }
     .auth-option h2 { margin-bottom: 12px; font-size: 16px; }
     .auth-option p { min-height: 42px; color: var(--muted); font-size: 12px; }
-    .google-button { width: 100%; min-height: 42px; border: 1px solid #d8e1e8; border-radius: 5px; background: #fff; color: #34485a; font-weight: 700; }
-    .google-button:hover { border-color: #a9d8f8; background: #f6fbff; }
     .auth-form { display: grid; gap: 9px; }
     .auth-form label { color: #526679; font-size: 12px; font-weight: 700; }
     .auth-form input {
@@ -396,6 +394,15 @@
     .auth-message { min-height: 22px; margin-top: 14px; color: #526679; font-size: 13px; }
     .auth-message.error { color: #b42318; }
     .auth-message.success { color: #288442; }
+    .otp-panel { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+    .visitor-code-display { width: fit-content; margin: 12px 0; padding: 9px 16px; border: 1px dashed #9bc9e8; border-radius: 8px; background: #f1f9ff; color: #126eac; font: 800 24px/1.3 Consolas, "Courier New", monospace; letter-spacing: .18em; }
+    .visitor-otp-form { display: grid; gap: 9px; max-width: 360px; }
+    .visitor-otp-form label { color: #526679; font-size: 12px; font-weight: 700; }
+    .visitor-otp-form input { min-height: 42px; padding: 9px 11px; border: 1px solid #cad5df; border-radius: 5px; font: 700 18px/1.3 Consolas, "Courier New", monospace; letter-spacing: .12em; text-transform: uppercase; }
+    .visitor-otp-form input:focus { border-color: var(--blue); outline: 2px solid rgb(21 150 245 / 18%); }
+    .visitor-code-note { color: #78643a !important; font-size: 12px; }
+    .visitor-human-check { display: flex; align-items: center; gap: 10px; width: fit-content; margin: 12px 0; padding: 12px 15px; border: 1px solid #cbd2d8; border-radius: 4px; background: #fafafa; color: #374957; font-size: 14px; cursor: pointer; }
+    .visitor-human-check input { width: 20px; height: 20px; margin: 0; accent-color: #288442; }
     .dashboard-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
     .live-indicator { display: inline-flex; align-items: center; gap: 7px; color: #288442; font-size: 12px; font-weight: 700; }
     .live-indicator::before { width: 8px; height: 8px; border-radius: 50%; background: #3dbb55; box-shadow: 0 0 0 3px #e7f7ea; content: ""; animation: live-pulse 1.7s ease-in-out infinite; }
@@ -618,11 +625,11 @@
 <body>
   <nav class="topbar" aria-label="Navigasi kursus">
     <span class="brand-mark" aria-hidden="true">C</span>
-    <span class="brand-name">CodingLearn</span>
+    <span class="brand-name">Kodinglearn</span>
     <span class="topbar-tag">Python for Beginners</span>
     <div class="account-controls hidden" id="account-controls">
       <span class="account-name" id="account-name"></span>
-      <button class="button secondary" id="sign-out" type="button">Keluar</button>
+      <button class="button secondary" id="sign-out" type="button">Ganti pengunjung</button>
     </div>
     <button class="sfx-toggle" id="sfx-toggle" type="button" aria-pressed="true" aria-label="Nonaktifkan efek suara">SFX: Aktif</button>
   </nav>
@@ -632,28 +639,29 @@
 
   <main class="page">
     <section id="auth-view" class="auth-card" aria-labelledby="auth-heading">
-      <span class="eyebrow">Akun CodingLearn</span>
-      <h1 id="auth-heading">Masuk untuk mulai belajar</h1>
-      <p>Masuk dengan Google atau tautan verifikasi email. Progres dan nilai tersimpan di akun cloud Firebase.</p>
-      <div class="auth-grid">
-        <section class="auth-option" aria-labelledby="google-heading">
-          <h2 id="google-heading">Google SSO</h2>
-          <p>Gunakan akun Google untuk masuk dengan aman.</p>
-          <button class="google-button" id="google-login" type="button">Lanjutkan dengan Google</button>
-        </section>
-        <section class="auth-option" aria-labelledby="email-heading">
-          <h2 id="email-heading">Email</h2>
-          <p>Kami akan mengirim tautan masuk sekali pakai ke emailmu.</p>
-          <form class="auth-form" id="email-request-form">
-            <label for="email-address">Alamat email</label>
-            <input id="email-address" name="email" type="email" autocomplete="email" required placeholder="nama@gmail.com">
-            <button class="button" id="send-email-link" type="submit">Kirim tautan masuk</button>
-          </form>
-        </section>
+      <span class="eyebrow">Sesi pengunjung</span>
+      <h1 id="auth-heading">Verifikasi pengunjung</h1>
+      <p>Masukkan kode enam karakter untuk memulai sesi pengunjung anonim.</p>
+      <div class="otp-panel" id="visitor-verification">
+        <p>Kode verifikasi Anda:</p>
+        <p class="visitor-code-display" id="visitor-otp-code" aria-label="Kode verifikasi"></p>
+        <label class="visitor-human-check" for="visitor-human-check">
+          <input id="visitor-human-check" type="checkbox">
+          <span>I'm not a robot</span>
+        </label>
+        <p class="visitor-code-note">Kotak centang ini hanya demo, bukan reCAPTCHA resmi atau perlindungan bot.</p>
+        <p id="visitor-otp-expiry" aria-live="polite"></p>
+        <form class="visitor-otp-form" id="visitor-otp-form">
+          <label for="visitor-otp-input">Masukkan 6 karakter</label>
+          <input id="visitor-otp-input" name="code" type="text" required minlength="6" maxlength="6" pattern="[A-Za-z0-9]{6}" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false">
+          <button class="button" type="submit">Verifikasi kode</button>
+        </form>
+        <button class="button secondary" id="regenerate-visitor-otp" type="button">Buat kode baru</button>
+        <p class="visitor-code-note">Kode ini ditampilkan dan diperiksa di browser. OTP dan kotak centang dapat dilihat atau dilewati, jadi bukan autentikasi keamanan.</p>
       </div>
-      <p class="disclaimer hidden" id="email-link-notice" role="status">Buka tautan dari email pada browser yang sama untuk masuk.</p>
+      <button class="button hidden" id="retry-session" type="button">Coba sambungkan lagi</button>
       <p class="auth-message" id="auth-message" role="status" aria-live="polite"></p>
-      <p class="disclaimer hidden" id="auth-config-warning" role="alert">Login belum tersedia karena konfigurasi Firebase belum dimuat.</p>
+      <p class="disclaimer hidden" id="auth-config-warning" role="alert">Sesi online belum tersedia karena URL Cloudflare Worker belum dikonfigurasi.</p>
     </section>
 
     <div id="dashboard-view" class="hidden">
@@ -662,12 +670,12 @@
         <div id="dashboard-home-content">
         <header class="hero">
         <span class="eyebrow">Kursus pemula</span>
-        <h1>CodingLearn</h1>
+        <h1>Kodinglearn</h1>
         <p>Kursus Introduction to Python: pelajari konsep dasar lewat materi ringkas, kuis pilihan ganda, dan latihan menulis kode.</p>
         <div class="meta">
           <span class="pill" id="course-count">20 unit · 172 soal contoh</span>
           <span class="pill">Lesson · Practice · Quiz · Exam</span>
-          <span class="pill green">Progres tersimpan di akun</span>
+          <span class="pill green">Progres tersimpan di browser ini</span>
         </div>
       </header>
       <p id="dashboard-error" class="auth-message error" role="alert"></p>
@@ -689,7 +697,7 @@
             <div><h2 id="leaderboard-heading">Score ranking</h2><p class="dashboard-subtle">Total jawaban benar; seri dipecahkan jumlah exam.</p></div>
             <span class="live-indicator">LIVE</span>
           </div>
-          <p class="dashboard-subtle">Akun berasal dari Google/email terverifikasi di Firebase; tidak ada akun ranking contoh.</p>
+          <p class="dashboard-subtle">Ranking hanya menampilkan pengunjung aktif dalam 75 detik terakhir.</p>
           <p class="dashboard-subtle">Skor demo dinilai di browser dan belum anti-cheat.</p>
           <div class="ranking-filters" aria-label="Filter ranking">
             <label for="ranking-name-filter">Cari nama<input id="ranking-name-filter" type="search" autocomplete="off" placeholder="Ketik nama akun"></label>
@@ -726,7 +734,7 @@
           <section class="dashboard-card settings-card">
             <span class="eyebrow">Profil publik</span>
             <h1 id="settings-heading">Pengaturan akun</h1>
-            <p class="dashboard-subtle">Informasi ini ditampilkan di ranking untuk akun yang sudah masuk.</p>
+            <p class="dashboard-subtle">Nama, kelas, dan deskripsi tampil pada ranking selama pengunjung ini online.</p>
             <form class="settings-form" id="profile-settings-form">
               <div class="settings-field">
                 <label for="profile-name">Nama tampilan</label>
@@ -765,10 +773,10 @@
           </section>
           <section class="dashboard-card settings-card danger-zone">
             <h2>Zona berbahaya</h2>
-            <p>Keluar dari akun atau hapus akun CodingLearn beserta progres dan nilainya. Penghapusan akun tidak dapat dibatalkan.</p>
+            <p>Ganti ID pengunjung pada browser ini atau hapus profil anonim beserta skor rankingnya.</p>
             <div class="settings-actions">
-              <button class="button secondary" id="settings-sign-out" type="button">Keluar</button>
-              <button class="button danger" id="delete-account" type="button">Hapus akun</button>
+              <button class="button secondary" id="settings-sign-out" type="button">Ganti pengunjung</button>
+              <button class="button danger" id="delete-account" type="button">Hapus profil anonim</button>
             </div>
           </section>
         </section>
@@ -776,7 +784,7 @@
        <aside class="account-sidebar" aria-label="Navigasi akun">
          <div class="sidebar-profile">
            <span class="avatar" id="sidebar-avatar"></span>
-           <span><span class="sidebar-profile-name" id="sidebar-profile-name">Akun CodingLearn</span><span class="sidebar-profile-meta" id="sidebar-profile-meta">Level 7 · Kelas 7A</span></span>
+           <span><span class="sidebar-profile-name" id="sidebar-profile-name">Pengunjung</span><span class="sidebar-profile-meta" id="sidebar-profile-meta">Level 7 · Kelas 7A</span></span>
          </div>
          <nav class="account-nav" aria-label="Navigasi dashboard">
            <button type="button" data-account-view="home" aria-current="page">Dashboard</button>
@@ -790,11 +798,8 @@
     <footer class="footer">Sumber kursus: <a href="https://www.sololearn.com/en/learn/courses/python-introduction" target="_blank" rel="noopener noreferrer">Sololearn — Introduction to Python</a></footer>
   </main>
 
-  <script src="https://www.gstatic.com/firebasejs/11.6.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/11.6.0/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/11.6.0/firebase-storage-compat.js"></script>
-  <script src="firebase-config.js"></script>
+  <script src="config.js"></script>
+  <script src="cloudflare-client.js"></script>
   <script>
     const units = [
       {
@@ -1088,9 +1093,6 @@
       });
     });
 
-    let firebaseAuth = null;
-    let firebaseDb = null;
-    let firebaseStorage = null;
     let currentSession = null;
     let dashboardUserId = null;
     let progress = {};
@@ -1102,18 +1104,61 @@
     let currentDraft = null;
     let saveTimer = null;
     let leaderboardTimer = null;
+    let heartbeatBusy = false;
     let leaderboardBusy = false;
     let progressSaveQueue = Promise.resolve();
+    let visitorOtp = "";
+    let visitorOtpExpiresAt = 0;
+    let visitorOtpTimer = null;
     let activeAttemptId = null;
     let currentProfile = null;
     let leaderboardRows = [];
-    let pendingAvatarPaths = [];
+    let examAttempts = [];
     const schoolClasses = ["7A","7B","7C","7D","7E","7F","7G","7H","7I","7J","7K","8A","8B","8C","8D","8E","8F","8G","8H","8I","8J","8K","9A","9B","9C","9D","9E","9F","9G","9H","9I","9J","9K"];
     let soundEnabled = true;
-    const emailLinkStorageKey = "codinglearn.firebase.email";
-    const pendingDeleteStorageKey = "codinglearn.firebase.pending-delete";
     let audioContext = null;
     let editorSfxPlayed = false;
+
+    function visitorStorageKey(name) {
+      if (!currentSession) throw new Error("Sesi pengunjung tidak tersedia.");
+      return `kodinglearn.${name}.${currentSession.user.id}`;
+    }
+
+    function readVisitorStorage(name, fallback) {
+      const stored = localStorage.getItem(visitorStorageKey(name));
+      if (stored === null) return fallback;
+      try {
+        return JSON.parse(stored);
+      } catch {
+        throw new Error(`Data lokal ${name} rusak. Hapus data situs ini atau mulai sesi pengunjung baru.`);
+      }
+    }
+
+    function writeVisitorStorage(name, value) {
+      localStorage.setItem(visitorStorageKey(name), JSON.stringify(value));
+    }
+
+    function visitorScoreSummary() {
+      const completedActivities = Object.values(progress)
+        .filter(item => item.completed && item.activityType !== "exam");
+      const unitPoints = completedActivities.reduce((total, item) => total + (item.correct || 0), 0);
+      const examPoints = examAttempts.reduce((total, item) => total + item.correct_answers, 0);
+      return {
+        total_correct: unitPoints + examPoints,
+        exams_completed: examAttempts.length,
+        activities_completed: completedActivities.length
+      };
+    }
+
+    async function syncVisitorPresence() {
+      if (!currentSession || heartbeatBusy) return;
+      heartbeatBusy = true;
+      try {
+        await window.KodinglearnAPI.heartbeat(visitorScoreSummary());
+      } finally {
+        heartbeatBusy = false;
+      }
+    }
 
     function choice(prompt, options, answer, explanation, code) {
       return { type: "choice", prompt, options, answer, explanation, code };
@@ -1218,36 +1263,31 @@
         attemptId: activeAttemptId,
         activityType: activeUnit.type.toLowerCase()
       };
-      const userId = currentSession.user.id;
-      const request = progressSaveQueue.catch(() => {}).then(() => firebaseDb
-        .collection("users").doc(userId).collection("progress").doc(activeUnit.id).set({
-        unit_id: activeUnit.id,
-        module_id: activeUnit.module,
-        activity_type: activeUnit.type.toLowerCase(),
-        question_index: savedState.questionIndex,
-        correct_answers: savedState.correctAnswers,
-        total_questions: savedState.total,
-        answers: savedState.answers,
-        state: { draft: savedState.draft, attempt_id: savedState.attemptId },
-        completed,
-        score: completed ? score : null,
-        updated_at: new Date().toISOString()
-      }, { merge: true }));
+      const request = progressSaveQueue.catch(() => {}).then(async () => {
+        progress[activeUnit.id] = {
+          completed,
+          score: score ?? 0,
+          correct: savedState.correctAnswers,
+          total: savedState.total,
+          questionIndex: savedState.questionIndex,
+          answers: savedState.answers,
+          draft: savedState.draft,
+          attemptId: savedState.attemptId,
+          activityType: savedState.activityType
+        };
+        writeVisitorStorage("progress", progress);
+      });
       progressSaveQueue = request.then(() => undefined, () => undefined);
       await request;
-      progress[activeUnit.id] = {
-        completed,
-        score: score ?? 0,
-        correct: savedState.correctAnswers,
-        total: savedState.total,
-        questionIndex: savedState.questionIndex,
-        answers: savedState.answers,
-        draft: savedState.draft,
-        attemptId: savedState.attemptId,
-        activityType: savedState.activityType
-      };
-      if (completed) await updateUserLeaderboardStats(userId);
-      setSaveStatus("Progres tersimpan");
+      setSaveStatus("Progres tersimpan di browser");
+      if (completed) {
+        try {
+          await syncVisitorPresence();
+        } catch (error) {
+          console.error("Skor tersimpan di browser, tetapi ranking online gagal diperbarui.", error);
+          setSaveStatus(`Progres tersimpan lokal; ranking belum diperbarui: ${error.message}`, true);
+        }
+      }
     }
 
     function scheduleProgressSave() {
@@ -1341,7 +1381,10 @@
       if (!value) return "";
       try {
         const url = new URL(value, window.location.origin);
-        return url.protocol === "https:" || url.protocol === "http:" ? url.href : "";
+        return url.protocol === "https:" || url.protocol === "http:"
+          || url.protocol === "blob:" && url.origin === window.location.origin
+          ? url.href
+          : "";
       } catch {
         return "";
       }
@@ -1555,7 +1598,74 @@
       element.className = `auth-message ${kind}`.trim();
     }
 
-    function showAuthView() {
+    function generateVisitorOtp() {
+      const alphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      const maxAcceptedByte = Math.floor(256 / alphabet.length) * alphabet.length;
+      let code = "";
+      while (code.length < 6) {
+        const bytes = crypto.getRandomValues(new Uint8Array(16));
+        for (const byte of bytes) {
+          if (byte < maxAcceptedByte) code += alphabet[byte % alphabet.length];
+          if (code.length === 6) break;
+        }
+      }
+      return code;
+    }
+
+    function updateVisitorOtpCountdown() {
+      const remaining = Math.max(0, Math.ceil((visitorOtpExpiresAt - Date.now()) / 1000));
+      document.getElementById("visitor-otp-expiry").textContent = remaining
+        ? `Kode berlaku ${remaining} detik.`
+        : "Kode kedaluwarsa.";
+      document.querySelector("#visitor-otp-form button[type=submit]").disabled =
+        remaining === 0 || !document.getElementById("visitor-human-check").checked;
+      if (remaining === 0 && visitorOtpTimer) {
+        window.clearInterval(visitorOtpTimer);
+        visitorOtpTimer = null;
+        showVisitorChallenge("Kode OTP kedaluwarsa. Kode baru telah dibuat dan berlaku satu menit.");
+      }
+    }
+
+    function showVisitorChallenge(message = "Kode berlaku selama satu menit.") {
+      if (visitorOtpTimer) window.clearInterval(visitorOtpTimer);
+      showAuthView();
+      visitorOtp = generateVisitorOtp();
+      visitorOtpExpiresAt = Date.now() + 60_000;
+      document.getElementById("auth-heading").textContent = "Verifikasi pengunjung";
+      document.getElementById("visitor-otp-code").textContent = visitorOtp;
+      document.getElementById("visitor-otp-input").value = "";
+      document.getElementById("visitor-human-check").checked = false;
+      document.getElementById("visitor-verification").classList.remove("hidden");
+      document.getElementById("retry-session").classList.add("hidden");
+      document.getElementById("auth-config-warning").classList.toggle("hidden", window.KodinglearnAPI.hasConfig);
+      setAuthMessage(message);
+      updateVisitorOtpCountdown();
+      visitorOtpTimer = window.setInterval(updateVisitorOtpCountdown, 1000);
+    }
+
+    async function verifyVisitorOtp(event) {
+      event.preventDefault();
+      if (Date.now() >= visitorOtpExpiresAt) {
+        showVisitorChallenge("Kode kedaluwarsa. Kode baru telah dibuat.");
+        return;
+      }
+      if (!document.getElementById("visitor-human-check").checked) {
+        setAuthMessage("Centang “I'm not a robot” sebelum memverifikasi kode.", "error");
+        return;
+      }
+      const enteredCode = document.getElementById("visitor-otp-input").value.trim().toUpperCase();
+      if (enteredCode !== visitorOtp) {
+        setAuthMessage("Kode tidak cocok. Periksa kode yang tampil lalu coba lagi.", "error");
+        document.getElementById("visitor-otp-input").select();
+        return;
+      }
+      if (visitorOtpTimer) window.clearInterval(visitorOtpTimer);
+      visitorOtpTimer = null;
+      document.getElementById("visitor-verification").classList.add("hidden");
+      await startVisitorSession();
+    }
+
+    function showAuthView(message = "") {
       if (saveTimer) window.clearTimeout(saveTimer);
       saveTimer = null;
       currentSession = null;
@@ -1565,20 +1675,21 @@
       progress = {};
       currentProfile = null;
       leaderboardRows = [];
-      pendingAvatarPaths = [];
+      examAttempts = [];
       if (leaderboardTimer) window.clearInterval(leaderboardTimer);
       leaderboardTimer = null;
       document.getElementById("account-controls").classList.add("hidden");
       document.getElementById("dashboard-view").classList.add("hidden");
       document.getElementById("auth-view").classList.remove("hidden");
-      document.getElementById("email-link-notice").classList.add("hidden");
+      document.getElementById("auth-message").textContent = message;
+      document.getElementById("retry-session").classList.toggle("hidden", !message);
       document.getElementById("activity-view").classList.add("hidden");
     }
 
     function renderLeaderboard(rows) {
       const list = document.getElementById("leaderboard-list");
       if (!rows.length) {
-        list.innerHTML = '<p class="ranking-empty">Belum ada skor. Selesaikan unit untuk masuk ranking.</p>';
+        list.innerHTML = '<p class="ranking-empty">Belum ada pengunjung online.</p>';
         return;
       }
       const nameFilter = document.getElementById("ranking-name-filter").value.trim().toLocaleLowerCase("id");
@@ -1596,7 +1707,7 @@
         const medalClass = position === 1 ? "rank-gold" : position === 2 ? "rank-silver" : position === 3 ? "rank-bronze" : "";
         const className = row.class_name || "7A";
         const level = row.level || `Level ${className.slice(0, 1)}`;
-        const provider = row.provider === "google" ? "Google" : "Email terverifikasi";
+        const provider = "Pengunjung online";
         return `<article class="ranking-row ${medalClass} ${row.is_current_user ? "current-user" : ""}" role="listitem">
           <span class="ranking-position">#${position}</span>
           <span class="avatar ranking-avatar" data-avatar-url="${escapeHtml(row.avatar_url || "")}" data-avatar-name="${escapeHtml(row.display_name || "Learner")}"></span>
@@ -1615,53 +1726,23 @@
       );
     }
 
-    function userDocument(userId) {
-      return firebaseDb.collection("users").doc(userId);
-    }
-
-    async function updateUserLeaderboardStats(userId) {
-      const [progressSnapshot, attemptsSnapshot] = await Promise.all([
-        userDocument(userId).collection("progress").get(),
-        userDocument(userId).collection("examAttempts").get()
-      ]);
-      const progressRows = progressSnapshot.docs.map(document => document.data());
-      const examRows = attemptsSnapshot.docs.map(document => document.data());
-      const completedRows = progressRows.filter(row => row.completed && row.activity_type !== "exam");
-      const totalCorrect = completedRows.reduce((sum, row) => sum + Number(row.correct_answers || 0), 0)
-        + examRows.reduce((sum, row) => sum + Number(row.correct_answers || 0), 0);
-      await userDocument(userId).set({
-        total_correct: totalCorrect,
-        exams_completed: examRows.length,
-        activities_completed: completedRows.length,
-        updated_at: new Date().toISOString()
-      }, { merge: true });
-    }
-
     async function refreshLeaderboard() {
-      if (!firebaseDb || !currentSession || leaderboardBusy) return;
+      if (!currentSession || leaderboardBusy) return;
+      if (!window.KodinglearnAPI.hasConfig) {
+        leaderboardRows = [];
+        document.getElementById("leaderboard-list").innerHTML = '<p class="ranking-empty">Ranking online memerlukan Cloudflare Worker. Progres belajar tetap tersimpan di browser ini.</p>';
+        document.getElementById("leaderboard-updated").textContent = "Mode lokal · ranking online tidak dikonfigurasi.";
+        return;
+      }
       leaderboardBusy = true;
       try {
-        const snapshot = await firebaseDb.collection("users").get();
-        const rows = snapshot.docs
-          .map(document => ({ ...document.data(), user_id: document.id }))
-          .filter(row => row.email_verified === true && ["google", "email"].includes(row.provider))
-          .sort((left, right) =>
-            Number(right.total_correct || 0) - Number(left.total_correct || 0)
-            || Number(right.exams_completed || 0) - Number(left.exams_completed || 0)
-            || String(left.display_name || "").localeCompare(String(right.display_name || ""), "id")
-            || left.user_id.localeCompare(right.user_id)
-          );
-        leaderboardRows = rows.map((row, index) => ({
-          ...row,
-          rank_position: index + 1,
-          level: `Level ${(row.class_name || "7A").slice(0, 1)}`,
-          is_current_user: row.user_id === currentSession.user.id
-        }));
+        const result = await window.KodinglearnAPI.getLeaderboard();
+        leaderboardRows = result.data || [];
         renderLeaderboard(leaderboardRows);
-        document.getElementById("leaderboard-updated").textContent = `Diperbarui ${new Date().toLocaleTimeString()}. Refresh otomatis tiap 20 detik.`;
+        document.getElementById("leaderboard-updated").textContent = `Pengunjung aktif · diperbarui ${new Date().toLocaleTimeString()}.`;
       } catch (error) {
         console.error("Gagal memuat score ranking.", error);
-        document.getElementById("leaderboard-list").innerHTML = `<p class="ranking-empty">Ranking belum tersedia: ${escapeHtml(error.message || "periksa konfigurasi Firebase")}.</p>`;
+        document.getElementById("leaderboard-list").innerHTML = `<p class="ranking-empty">Ranking online gagal dimuat: ${escapeHtml(error.message || "periksa koneksi Worker")}.</p>`;
       } finally {
         leaderboardBusy = false;
       }
@@ -1669,57 +1750,35 @@
 
     async function loadDashboardData() {
       if (!currentSession) return;
-      const user = currentSession.user;
-      const metadata = user.user_metadata || {};
-      const suggestedName = metadata.full_name || metadata.name || user.email?.split("@")[0] || "Learner";
-      const profileRef = userDocument(user.id);
-      const existingProfile = await profileRef.get();
-      if (!existingProfile.exists) {
-        await profileRef.set({
-          display_name: String(suggestedName).slice(0, 40),
-          avatar_url: metadata.avatar_url || null,
-          class_name: "7A",
-          description: "",
-          provider: user.app_metadata.provider,
-          email_verified: Boolean(user.email_confirmed_at),
-          total_correct: 0,
-          exams_completed: 0,
-          activities_completed: 0,
-          updated_at: new Date().toISOString()
-        });
+      const { profile } = await window.KodinglearnAPI.getProfile();
+      if (!profile) throw new Error("Profil pengunjung tidak ditemukan.");
+      currentProfile = profile;
+      progress = readVisitorStorage("progress", {});
+      examAttempts = readVisitorStorage("exams", []);
+      if (!progress || typeof progress !== "object" || Array.isArray(progress) || !Array.isArray(examAttempts)) {
+        throw new Error("Format data belajar di browser tidak valid.");
       }
-
-      const [progressSnapshot, attemptsSnapshot, profileSnapshot] = await Promise.all([
-        profileRef.collection("progress").get(),
-        profileRef.collection("examAttempts").get(),
-        profileRef.get()
-      ]);
-      const progressRows = progressSnapshot.docs.map(document => document.data());
-      const examRows = attemptsSnapshot.docs.map(document => document.data());
-      const profileData = profileSnapshot.data();
-      updateProfilePresentation(profileData);
-
-      progress = Object.fromEntries(progressRows.map(row => [row.unit_id, {
-        completed: row.completed,
-        score: row.score || 0,
-        correct: row.correct_answers,
-        total: row.total_questions,
-        questionIndex: row.question_index,
-        answers: row.answers || [],
-        draft: row.state?.draft ?? null,
-        attemptId: row.state?.attempt_id ?? null,
-        activityType: row.activity_type
-      }]));
-      const completedCount = progressRows.filter(row => row.completed).length;
-      const completedActivityPoints = progressRows
+      updateProfilePresentation(profile);
+      const rows = Object.entries(progress).map(([unitId, item]) => ({
+        unit_id: unitId,
+        activity_type: item.activityType,
+        completed: item.completed,
+        correct_answers: item.correct || 0
+      }));
+      const exams = examAttempts;
+      const completedCount = rows.filter(row => row.completed).length;
+      const completedActivityPoints = rows
         .filter(row => row.completed && row.activity_type !== "exam")
         .reduce((sum, row) => sum + row.correct_answers, 0);
-      const examPoints = examRows.reduce((sum, row) => sum + row.correct_answers, 0);
-      document.getElementById("dashboard-welcome").textContent = `Masuk sebagai ${currentProfile.display_name}.`;
+      const examPoints = exams.reduce((sum, row) => sum + row.correct_answers, 0);
+      document.getElementById("dashboard-welcome").textContent = currentSession.user.localOnly
+        ? `Belajar sebagai ${currentProfile.display_name}. Progres hanya tersimpan di browser ini.`
+        : `Belajar sebagai ${currentProfile.display_name}.`;
       document.getElementById("stat-completed").textContent = `${completedCount} / ${units.length}`;
       document.getElementById("stat-points").textContent = String(completedActivityPoints + examPoints);
-      document.getElementById("stat-exams").textContent = String(examRows.length);
+      document.getElementById("stat-exams").textContent = String(exams.length);
       renderCatalog();
+      await syncVisitorPresence();
       await refreshLeaderboard();
     }
 
@@ -1728,7 +1787,7 @@
       if (!userId || dashboardUserId === userId) return;
       currentSession = session;
       dashboardUserId = userId;
-      const displayName = session.user.user_metadata?.full_name || session.user.user_metadata?.name || session.user.email || "Akun";
+      const displayName = session.user.profile?.display_name || "Pengunjung";
       document.getElementById("account-name").textContent = displayName;
       document.getElementById("account-controls").classList.remove("hidden");
       document.getElementById("auth-view").classList.add("hidden");
@@ -1742,11 +1801,18 @@
         await loadDashboardData();
       } catch (error) {
         console.error("Gagal memuat data dashboard.", error);
-        document.getElementById("dashboard-error").textContent = `Data dashboard gagal dimuat: ${error.message || "periksa konfigurasi dan rules Firebase"}.`;
+        document.getElementById("dashboard-error").textContent = `Data dashboard gagal dimuat: ${error.message || "periksa koneksi Cloudflare Worker dan penyimpanan browser"}.`;
       }
       if (leaderboardTimer) window.clearInterval(leaderboardTimer);
-      leaderboardTimer = window.setInterval(() => {
-        if (document.visibilityState === "visible") refreshLeaderboard();
+      leaderboardTimer = window.setInterval(async () => {
+        if (document.visibilityState !== "visible") return;
+        try {
+          await syncVisitorPresence();
+        } catch (error) {
+          console.error("Heartbeat sesi pengunjung gagal.", error);
+          document.getElementById("dashboard-error").textContent = `Sesi online gagal diperbarui: ${error.message}`;
+        }
+        await refreshLeaderboard();
       }, 20000);
     }
 
@@ -1778,32 +1844,6 @@
       else window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function avatarStoragePath(url, userId) {
-      const source = safeAvatarUrl(url);
-      if (!source) return null;
-      try {
-        const avatarUrl = new URL(source);
-        const prefix = `/v0/b/${window.CODINGLEARN_FIREBASE_CONFIG.storageBucket}/o/`;
-        if (avatarUrl.origin !== "https://firebasestorage.googleapis.com" || !avatarUrl.pathname.startsWith(prefix)) return null;
-        const path = decodeURIComponent(avatarUrl.pathname.slice(prefix.length));
-        return path.startsWith(`${userId}/`) ? path : null;
-      } catch {
-        return null;
-      }
-    }
-
-    async function removeAvatarObjects(paths) {
-      const uniquePaths = [...new Set(paths.filter(Boolean))];
-      if (!uniquePaths.length) return;
-      await Promise.all(uniquePaths.map(async path => {
-        try {
-          await firebaseStorage.ref(path).delete();
-        } catch (error) {
-          if (error.code !== "storage/object-not-found") throw error;
-        }
-      }));
-    }
-
     async function saveProfileSettings(event) {
       event.preventDefault();
       if (!currentSession) return;
@@ -1814,39 +1854,27 @@
       const className = document.getElementById("profile-class").value;
       const description = document.getElementById("profile-description").value.trim();
       const avatarUrl = document.getElementById("profile-avatar-url").value.trim() || null;
-      const oldAvatarPath = avatarStoragePath(currentProfile?.avatar_url, currentSession.user.id);
-      const newAvatarPath = avatarStoragePath(avatarUrl, currentSession.user.id);
       try {
-        await userDocument(currentSession.user.id).update({
-          display_name: displayName,
-          class_name: className,
-          description,
-          avatar_url: avatarUrl,
-          updated_at: new Date().toISOString()
-        });
-        const savedProfile = {
-          ...currentProfile,
+        if (!avatarUrl && currentProfile?.avatar_url) await window.KodinglearnAPI.deleteAvatar();
+        const { profile } = await window.KodinglearnAPI.saveProfile({
           display_name: displayName,
           class_name: className,
           description,
           avatar_url: avatarUrl
-        };
-        updateProfilePresentation(savedProfile);
-        const obsoletePaths = [...pendingAvatarPaths, oldAvatarPath].filter(path => path && path !== newAvatarPath);
+        });
+        currentProfile = profile;
+        updateProfilePresentation(profile);
+        setProfileSettingsMessage("Profil pengunjung berhasil disimpan.", "success");
         try {
-          await removeAvatarObjects(obsoletePaths);
-          pendingAvatarPaths = [];
+          await syncVisitorPresence();
         } catch (error) {
-          console.error("Profil tersimpan, tetapi foto lama gagal dihapus.", error);
-          setProfileSettingsMessage(`Profil tersimpan, tetapi foto lama gagal dihapus: ${error.message || "coba lagi nanti"}`, "error");
-          await refreshLeaderboard();
-          return;
+          console.error("Profil tersimpan, tetapi ranking belum diperbarui.", error);
+          setProfileSettingsMessage(`Profil tersimpan, tetapi ranking online gagal diperbarui: ${error.message}`, "error");
         }
-        setProfileSettingsMessage("Profil berhasil disimpan.", "success");
         await refreshLeaderboard();
       } catch (error) {
         console.error("Penyimpanan profil gagal.", error);
-        setProfileSettingsMessage(`Profil gagal disimpan: ${error.message || "periksa koneksi dan Firestore Rules"}`, "error");
+        setProfileSettingsMessage(`Profil gagal disimpan: ${error.message || "periksa koneksi Cloudflare Worker"}`, "error");
       } finally {
         button.disabled = false;
       }
@@ -1864,18 +1892,15 @@
       }
       input.disabled = true;
       setProfileSettingsMessage("Mengunggah foto...");
-      const path = `${currentSession.user.id}/avatar.${extensions[file.type]}`;
       try {
-        const avatarRef = firebaseStorage.ref(path);
-        await avatarRef.put(file, { cacheControl: "public,max-age=3600", contentType: file.type });
-        const avatarUrl = await avatarRef.getDownloadURL();
+        const { avatar_url: avatarUrl } = await window.KodinglearnAPI.uploadAvatar(file);
         document.getElementById("profile-avatar-url").value = avatarUrl;
-        pendingAvatarPaths.push(path);
+        currentProfile = { ...currentProfile, avatar_url: avatarUrl };
         renderAvatar(document.getElementById("settings-avatar"), avatarUrl, document.getElementById("profile-name").value);
-        setProfileSettingsMessage("Foto siap digunakan. Simpan profil untuk menerapkannya.", "success");
+        setProfileSettingsMessage("Foto profil berhasil diunggah.", "success");
       } catch (error) {
         console.error("Unggah foto profil gagal.", error);
-        setProfileSettingsMessage(`Foto gagal diunggah: ${error.message || "periksa bucket avatars"}`, "error");
+        setProfileSettingsMessage(`Foto gagal diunggah: ${error.message || "periksa bucket R2 AVATARS"}`, "error");
       } finally {
         input.disabled = false;
         input.value = "";
@@ -1890,66 +1915,34 @@
           await saveUnitProgress();
         }
         await progressSaveQueue;
-        setAuthMessage("");
-        await firebaseAuth.signOut();
+        window.KodinglearnAPI.clearSession();
+        currentSession = null;
+        dashboardUserId = null;
+        showVisitorChallenge("Sesi pengunjung baru siap. Verifikasi kode untuk melanjutkan.");
       } catch (error) {
-        console.error("Keluar dari akun gagal.", error);
-        document.getElementById("dashboard-error").textContent = `Gagal keluar atau menyimpan progres: ${error.message}`;
-        setProfileSettingsMessage(`Gagal keluar: ${error.message}`, "error");
+        console.error("Mengganti sesi pengunjung gagal.", error);
+        document.getElementById("dashboard-error").textContent = `Gagal mengganti pengunjung: ${error.message}`;
+        setProfileSettingsMessage(`Gagal mengganti pengunjung: ${error.message}`, "error");
       }
-    }
-
-    async function deleteUserCollection(userId, collectionName) {
-      const collection = userDocument(userId).collection(collectionName);
-      while (true) {
-        const snapshot = await collection.limit(400).get();
-        if (snapshot.empty) return;
-        const batch = firebaseDb.batch();
-        snapshot.docs.forEach(document => batch.delete(document.ref));
-        await batch.commit();
-        if (snapshot.size < 400) return;
-      }
-    }
-
-    async function deleteFirebaseAccountData(user) {
-      const avatarFiles = await firebaseStorage.ref(user.uid).listAll();
-      await Promise.all(avatarFiles.items.map(file => file.delete()));
-      await deleteUserCollection(user.uid, "progress");
-      await deleteUserCollection(user.uid, "examAttempts");
-      await userDocument(user.uid).delete();
-      await user.delete();
-      localStorage.removeItem(emailLinkStorageKey);
-      localStorage.removeItem(pendingDeleteStorageKey);
     }
 
     async function deleteAccount() {
-      if (!currentSession || !window.confirm("Hapus akun CodingLearn beserta seluruh progres dan nilai? Tindakan ini tidak dapat dibatalkan.")) return;
+      if (!currentSession || !window.confirm("Hapus profil anonim dan skornya? Progres lokal di browser ini juga akan dihapus.")) return;
       const button = document.getElementById("delete-account");
       button.disabled = true;
-      const user = firebaseAuth.currentUser;
+      setProfileSettingsMessage("Menghapus profil anonim...");
       try {
-        if (!user) throw new Error("Sesi Firebase tidak tersedia.");
-        const isGoogle = user.providerData.some(provider => provider.providerId === "google.com");
-        if (isGoogle) {
-          await user.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider());
-          await deleteFirebaseAccountData(user);
-          setAuthMessage("Akun CodingLearn dan seluruh datanya berhasil dihapus.", "success");
-          return;
-        }
-
-        const pendingDelete = { userId: user.uid, email: user.email, createdAt: Date.now() };
-        localStorage.setItem(emailLinkStorageKey, user.email);
-        localStorage.setItem(pendingDeleteStorageKey, JSON.stringify(pendingDelete));
-        await firebaseAuth.sendSignInLinkToEmail(user.email, {
-          url: getAuthRedirectUrl(),
-          handleCodeInApp: true
-        });
-        setProfileSettingsMessage("Tautan konfirmasi dikirim. Buka dari browser yang sama untuk menyelesaikan penghapusan akun.", "success");
+        const userId = currentSession.user.id;
+        await window.KodinglearnAPI.deleteAccount();
+        localStorage.removeItem(`kodinglearn.progress.${userId}`);
+        localStorage.removeItem(`kodinglearn.exams.${userId}`);
+        window.KodinglearnAPI.clearSession();
+        currentSession = null;
+        dashboardUserId = null;
+        showVisitorChallenge("Profil anonim, foto, dan skor online berhasil dihapus. Verifikasi kode untuk melanjutkan.");
       } catch (error) {
-        console.error("Penghapusan akun gagal.", error);
-        localStorage.removeItem(pendingDeleteStorageKey);
-        localStorage.removeItem(emailLinkStorageKey);
-        setProfileSettingsMessage(`Akun belum dihapus: ${error.message || "coba lagi"}`, "error");
+        console.error("Penghapusan profil anonim gagal.", error);
+        setProfileSettingsMessage(`Profil belum dihapus: ${error.message || "coba lagi"}`, "error");
       } finally {
         button.disabled = false;
       }
@@ -1981,157 +1974,35 @@
       document.getElementById("settings-sign-out").addEventListener("click", signOutAccount);
       document.getElementById("sign-out").addEventListener("click", signOutAccount);
       document.getElementById("delete-account").addEventListener("click", deleteAccount);
+      document.getElementById("retry-session").addEventListener("click", startVisitorSession);
+      document.getElementById("visitor-otp-form").addEventListener("submit", verifyVisitorOtp);
+      document.getElementById("visitor-human-check").addEventListener("change", updateVisitorOtpCountdown);
+      document.getElementById("regenerate-visitor-otp").addEventListener("click", () =>
+        showVisitorChallenge("Kode baru dibuat dan berlaku selama satu menit.")
+      );
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState !== "visible" || !currentSession) return;
+        syncVisitorPresence().catch(error => {
+          console.error("Heartbeat sesi pengunjung gagal setelah tab aktif.", error);
+          document.getElementById("dashboard-error").textContent = `Sesi online gagal diperbarui: ${error.message}`;
+        });
+        refreshLeaderboard();
+      });
     }
 
-    function getAuthRedirectUrl() {
-      return new URL(window.location.pathname, window.location.origin).href;
-    }
-
-    function normalizeFirebaseSession(user) {
-      const isGoogle = user.providerData.some(provider => provider.providerId === "google.com");
-      const displayName = user.displayName || "";
-      return {
-        user: {
-          id: user.uid,
-          email: user.email,
-          user_metadata: {
-            full_name: displayName,
-            name: displayName,
-            avatar_url: user.photoURL || null
-          },
-          app_metadata: { provider: isGoogle ? "google" : "email" },
-          email_confirmed_at: user.emailVerified ? user.metadata.creationTime || new Date().toISOString() : null
-        }
-      };
-    }
-
-    async function handleFirebaseEmailLink(user) {
-      if (!firebaseAuth.isSignInWithEmailLink(window.location.href)) return;
-      const pendingRaw = localStorage.getItem(pendingDeleteStorageKey);
-      let pendingDelete = null;
-      if (pendingRaw) {
-        try {
-          pendingDelete = JSON.parse(pendingRaw);
-        } catch (error) {
-          console.error("Data konfirmasi penghapusan akun tidak valid.", error);
-          localStorage.removeItem(pendingDeleteStorageKey);
-        }
+    async function startVisitorSession() {
+      showAuthView("Menyiapkan sesi pengunjung...");
+      document.getElementById("retry-session").classList.add("hidden");
+      document.getElementById("auth-config-warning").classList.toggle("hidden", window.KodinglearnAPI.hasConfig);
+      try {
+        const user = await window.KodinglearnAPI.createSession();
+        await enterDashboard({ user });
+      } catch (error) {
+        console.error("Sesi pengunjung gagal disiapkan.", error);
+        showAuthView(`Sesi pengunjung gagal disiapkan: ${error.message || "periksa koneksi Worker"}`);
+        document.getElementById("retry-session").classList.remove("hidden");
+        document.getElementById("auth-config-warning").classList.toggle("hidden", window.KodinglearnAPI.hasConfig);
       }
-      const email = localStorage.getItem(emailLinkStorageKey)
-        || document.getElementById("email-address").value.trim()
-        || window.prompt("Masukkan alamat email yang menerima tautan masuk.");
-      if (!email) {
-        setAuthMessage("Masukkan email yang menerima tautan untuk melanjutkan.", "error");
-        return;
-      }
-
-      if (pendingDelete) {
-        if (Date.now() - Number(pendingDelete.createdAt) > 15 * 60 * 1000) {
-          localStorage.removeItem(pendingDeleteStorageKey);
-          throw new Error("Tautan konfirmasi penghapusan kedaluwarsa. Mulai kembali dari Pengaturan akun.");
-        }
-        if (!user || user.uid !== pendingDelete.userId || user.email !== email) {
-          throw new Error("Buka tautan penghapusan di browser yang sama dan pastikan akun yang sama masih masuk.");
-        }
-        const credential = firebase.auth.EmailAuthProvider.credentialWithLink(email, window.location.href);
-        await user.reauthenticateWithCredential(credential);
-        window.history.replaceState({}, document.title, getAuthRedirectUrl());
-        await deleteFirebaseAccountData(user);
-        window.setTimeout(() => setAuthMessage("Akun CodingLearn dan seluruh datanya berhasil dihapus.", "success"), 0);
-        return;
-      }
-
-      await firebaseAuth.signInWithEmailLink(email, window.location.href);
-      localStorage.removeItem(emailLinkStorageKey);
-      window.history.replaceState({}, document.title, getAuthRedirectUrl());
-      setAuthMessage("Email berhasil diverifikasi. Menyiapkan dashboard...", "success");
-    }
-
-    async function initializeFirebase() {
-      const config = window.CODINGLEARN_FIREBASE_CONFIG;
-      const googleButton = document.getElementById("google-login");
-      const emailForm = document.getElementById("email-request-form");
-      const warning = document.getElementById("auth-config-warning");
-      const disableAuth = message => {
-        warning.textContent = message;
-        warning.classList.remove("hidden");
-        googleButton.disabled = true;
-        emailForm.querySelector("button").disabled = true;
-      };
-      if (!window.firebase?.initializeApp || !firebase.auth || !firebase.firestore || !firebase.storage) {
-        disableAuth("Firebase SDK gagal dimuat. Periksa koneksi dan pemuatan CDN.");
-        return;
-      }
-      const requiredConfig = ["apiKey", "authDomain", "projectId", "storageBucket", "messagingSenderId", "appId"];
-      if (!config || requiredConfig.some(key => !String(config[key] || "").trim())) {
-        disableAuth("Konfigurasi Firebase tidak ditemukan. Isi variabel FIREBASE_* di GitHub Actions agar login dan penyimpanan akun aktif.");
-        return;
-      }
-
-      firebase.initializeApp(config);
-      firebaseAuth = firebase.auth();
-      firebaseDb = firebase.firestore();
-      firebaseStorage = firebase.storage();
-      await firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-      googleButton.addEventListener("click", async () => {
-        setAuthMessage("Mengarahkan ke Google...");
-        try {
-          await firebaseAuth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());
-        } catch (error) {
-          console.error("Google SSO gagal.", error);
-          setAuthMessage(error.message || "Google SSO gagal. Periksa provider dan domain Firebase.", "error");
-        }
-      });
-
-      emailForm.addEventListener("submit", async event => {
-        event.preventDefault();
-        const email = document.getElementById("email-address").value.trim();
-        const submitButton = document.getElementById("send-email-link");
-        submitButton.disabled = true;
-        setAuthMessage("Mengirim tautan masuk...");
-        try {
-          localStorage.setItem(emailLinkStorageKey, email);
-          await firebaseAuth.sendSignInLinkToEmail(email, {
-            url: getAuthRedirectUrl(),
-            handleCodeInApp: true
-          });
-          document.getElementById("email-link-notice").classList.remove("hidden");
-          setAuthMessage(`Tautan masuk dikirim ke ${email}. Buka dari browser yang sama.`, "success");
-        } catch (error) {
-          localStorage.removeItem(emailLinkStorageKey);
-          console.error("Pengiriman tautan email gagal.", error);
-          setAuthMessage(error.message || "Tautan masuk gagal dikirim.", "error");
-        } finally {
-          submitButton.disabled = false;
-        }
-      });
-
-      let firstAuthEvent = true;
-      firebaseAuth.onAuthStateChanged(async user => {
-        if (firstAuthEvent) {
-          firstAuthEvent = false;
-          try {
-            await handleFirebaseEmailLink(user);
-          } catch (error) {
-            console.error("Pemrosesan tautan email Firebase gagal.", error);
-            if (firebaseAuth.currentUser) setProfileSettingsMessage(error.message || "Tautan email tidak valid.", "error");
-            else setAuthMessage(error.message || "Tautan email tidak valid atau kedaluwarsa.", "error");
-          }
-        }
-        const activeUser = firebaseAuth.currentUser;
-        if (activeUser?.emailVerified) {
-          await enterDashboard(normalizeFirebaseSession(activeUser));
-        } else {
-          if (activeUser && !activeUser.emailVerified) {
-            setAuthMessage("Verifikasi email diperlukan sebelum akun dapat digunakan.", "error");
-          }
-          showAuthView();
-        }
-      });
-      firebaseAuth.getRedirectResult().catch(error => {
-        console.error("Hasil redirect Google gagal diproses.", error);
-        setAuthMessage(error.message || "Login Google gagal.", "error");
-      });
     }
 
     function renderCatalog() {
@@ -2188,18 +2059,16 @@
       document.getElementById("activity-view").innerHTML = '<article class="activity-card activity-content">Memuat progres soal...</article>';
       window.scrollTo({ top: 0, behavior: "smooth" });
       try {
-        const snapshot = await userDocument(currentSession.user.id)
-          .collection("progress").doc(activeUnit.id).get();
-        const data = snapshot.exists ? snapshot.data() : null;
+        const data = progress[activeUnit.id];
         if (data && !data.completed) {
-          questionIndex = Math.min(data.question_index, activeUnit.questions.length - 1);
-          correctAnswers = data.correct_answers || 0;
+          questionIndex = Math.min(data.questionIndex, activeUnit.questions.length - 1);
+          correctAnswers = data.correct || 0;
           unitAnswers = Array.isArray(data.answers)
             ? [...unitAnswers.map((answer, index) => data.answers[index] ?? answer)]
             : unitAnswers;
-          currentDraft = data.state?.draft ?? null;
+          currentDraft = data.draft ?? null;
           activeAttemptId = activeUnit.type === "Exam"
-            ? data.state?.attempt_id || activeAttemptId
+            ? data.attemptId || activeAttemptId
             : null;
           answered = Boolean(unitAnswers[questionIndex]?.answered);
         }
@@ -2208,7 +2077,7 @@
         console.error("Gagal memuat progres unit.", error);
         document.getElementById("activity-view").innerHTML = `<section class="result-card">
           <h2>Progres tidak dapat dimuat</h2>
-          <p class="result-message">${escapeHtml(error.message || "Periksa koneksi dan Firestore Rules.")}</p>
+          <p class="result-message">${escapeHtml(error.message || "Periksa penyimpanan lokal browser.")}</p>
           <button class="button secondary" id="failed-load-back" type="button">Kembali ke dashboard</button>
         </section>`;
         document.getElementById("failed-load-back").addEventListener("click", () => returnToCourse(true));
@@ -2244,7 +2113,7 @@
           <button class="icon-button" type="button" id="back-to-course" aria-label="Kembali ke kurikulum">‹</button>
           <div class="activity-progress"><div class="progress-track"><div class="progress-fill" style="width:${unitProgress}%"></div></div></div>
           <span class="step-label">${questionIndex + 1} / ${activeUnit.questions.length}</span>
-          <span class="save-status" id="save-status" aria-live="polite">Progres akun</span>
+          <span class="save-status" id="save-status" aria-live="polite">Progres lokal</span>
         </div>
         <div class="activity-content">
           <span class="activity-type">${escapeHtml(activeUnit.type)} · ${escapeHtml(activeUnit.module)}</span>
@@ -2436,18 +2305,20 @@
       });
       try {
         if (activeUnit.type === "Exam") {
-          await userDocument(currentSession.user.id).collection("examAttempts").doc(activeAttemptId).set({
-            unit_id: activeUnit.id,
-            module_id: activeUnit.module,
-            correct_answers: correctAnswers,
-            total_questions: total,
-            easy_correct: difficultyCorrect.easy,
-            medium_correct: difficultyCorrect.medium,
-            hard_correct: difficultyCorrect.hard,
-            score,
-            completed_at: new Date().toISOString()
-          });
-          await saveUnitProgress(true, score);
+          if (!examAttempts.some(attempt => attempt.id === activeAttemptId)) {
+            examAttempts.push({
+              id: activeAttemptId,
+              correct_answers: correctAnswers,
+              score,
+              completed_at: new Date().toISOString()
+            });
+            writeVisitorStorage("exams", examAttempts);
+          }
+          progress[activeUnit.id] = {
+            completed: true, score, correct: correctAnswers, total,
+            questionIndex, answers: unitAnswers, activityType: "exam"
+          };
+          writeVisitorStorage("progress", progress);
         } else {
           await saveUnitProgress(true, score);
         }
@@ -2523,14 +2394,7 @@
       if (soundEnabled) playSfx("click");
     });
     initializeAccountInterface();
-    initializeFirebase().catch(error => {
-      console.error("Inisialisasi Firebase gagal.", error);
-      const warning = document.getElementById("auth-config-warning");
-      warning.textContent = `Firebase gagal diinisialisasi: ${error.message || "periksa konfigurasi dan koneksi jaringan"}`;
-      warning.classList.remove("hidden");
-      document.getElementById("google-login").disabled = true;
-      document.getElementById("send-email-link").disabled = true;
-    });
+    showVisitorChallenge();
   </script>
 </body>
 </html>
