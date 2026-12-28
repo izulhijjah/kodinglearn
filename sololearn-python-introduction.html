@@ -452,7 +452,8 @@
     .account-nav button { min-height: 40px; padding: 8px 10px; border: 0; border-radius: 6px; background: transparent; color: #526679; text-align: left; font-weight: 650; }
     .account-nav button:hover, .account-nav button[aria-current="page"] { background: #edf6fd; color: var(--blue-dark); }
     .ranking-filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(150px, .55fr); gap: 9px; margin: 14px 0 10px; }
-    .ranking-filters label, .settings-field label { display: grid; gap: 5px; color: #526679; font-size: 12px; font-weight: 700; }
+    .ranking-filters label, .settings-field label, .dropdown-field-label { display: grid; gap: 5px; color: #526679; font-size: 12px; font-weight: 700; }
+    .ranking-filter-field, .settings-field { display: grid; align-content: start; gap: 5px; }
     .ranking-filters input, .ranking-filters select, .settings-field input, .settings-field select, .settings-field textarea {
       width: 100%;
       min-height: 40px;
@@ -465,6 +466,83 @@
     }
     .settings-field textarea { min-height: 130px; resize: vertical; font: 13px/1.5 Consolas, "Courier New", monospace; }
     .ranking-filters input:focus, .ranking-filters select:focus, .settings-field input:focus, .settings-field select:focus, .settings-field textarea:focus { border-color: var(--blue); outline: 2px solid rgb(21 150 245 / 18%); }
+    .animated-select { position: relative; z-index: 1; min-width: 0; }
+    .animated-select.is-open { z-index: 20; }
+    .animated-select-native { display: none !important; }
+    .animated-select-trigger {
+      width: 100%;
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 12px;
+      border: 1px solid #cad5df;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #fff, #f6fbff);
+      color: var(--ink);
+      text-align: left;
+      font: inherit;
+      font-weight: 650;
+      transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease, background .18s ease;
+    }
+    .animated-select-trigger:hover { transform: translateY(-1px); border-color: #83bce4; box-shadow: 0 5px 14px rgb(35 117 177 / 10%); }
+    .animated-select-trigger:focus-visible { outline: 3px solid rgb(21 150 245 / 22%); outline-offset: 2px; border-color: var(--blue); }
+    .animated-select.is-open .animated-select-trigger { border-color: var(--blue); box-shadow: 0 0 0 3px rgb(21 150 245 / 12%); background: #fff; }
+    .animated-select-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .animated-select-caret { width: 9px; height: 9px; flex: 0 0 9px; border-right: 2px solid #718194; border-bottom: 2px solid #718194; transform: translateY(-2px) rotate(45deg); transition: transform .2s ease, border-color .2s ease; }
+    .animated-select.is-open .animated-select-caret { transform: translateY(2px) rotate(225deg); border-color: var(--blue); }
+    .animated-select-menu {
+      position: absolute;
+      top: calc(100% + 7px);
+      right: 0;
+      left: 0;
+      max-height: 286px;
+      overflow: auto;
+      overscroll-behavior: contain;
+      padding: 0 5px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: 0 12px 28px rgb(28 58 82 / 18%);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-7px) scale(.98);
+      transform-origin: top center;
+      pointer-events: none;
+      transition: padding .2s ease, opacity .18s ease, transform .2s ease, visibility .2s;
+    }
+    .animated-select.is-open .animated-select-menu {
+      padding: 6px;
+      border-color: #dce6ee;
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+    .animated-select-group { padding: 8px 9px 4px; color: #8b9aaa; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .animated-select-option {
+      width: 100%;
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 9px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: #405468;
+      text-align: left;
+      font: inherit;
+      font-size: 13px;
+      transition: color .15s ease, background .15s ease, transform .15s ease;
+    }
+    .animated-select-option:hover, .animated-select-option:focus-visible { outline: 0; background: #edf7ff; color: #126eac; transform: translateX(2px); }
+    .animated-select-option.is-active { background: #edf7ff; color: #126eac; }
+    .animated-select-option[aria-selected="true"] { background: #e9f6ff; color: #126eac; font-weight: 750; }
+    .animated-select-option[aria-selected="true"]::after { content: "✓"; margin-left: auto; color: #149447; font-weight: 900; }
+    .animated-select-grade { width: 25px; height: 25px; display: grid; flex: 0 0 25px; place-items: center; border-radius: 7px; background: #eff3f6; color: #526679; font-size: 11px; font-weight: 800; }
+    .animated-select-option[aria-selected="true"] .animated-select-grade { background: #d8efff; color: #126eac; }
     .ranking-row {
       grid-template-columns: 35px 48px minmax(0, 1fr) auto;
       gap: 10px;
@@ -583,7 +661,7 @@
         </form>
       </div>
       <p class="auth-message" id="auth-message" role="status" aria-live="polite"></p>
-      <p class="disclaimer hidden" id="auth-config-warning" role="alert">Supabase belum siap. Periksa konfigurasi config.js dan koneksi ke Supabase untuk mengaktifkan login.</p>
+      <p class="disclaimer hidden" id="auth-config-warning" role="alert">Halaman tetap dapat dibuka, tetapi login dan penyimpanan akun nonaktif sampai konfigurasi Supabase (SUPABASE_URL dan SUPABASE_ANON_KEY) tersedia.</p>
     </section>
 
     <div id="dashboard-view" class="hidden">
@@ -623,7 +701,10 @@
           <p class="dashboard-subtle">Skor demo dinilai di browser dan belum anti-cheat.</p>
           <div class="ranking-filters" aria-label="Filter ranking">
             <label for="ranking-name-filter">Cari nama<input id="ranking-name-filter" type="search" autocomplete="off" placeholder="Ketik nama akun"></label>
-            <label for="ranking-class-filter">Filter kelas<select id="ranking-class-filter"><option value="">Semua kelas</option></select></label>
+            <div class="ranking-filter-field">
+              <span class="dropdown-field-label" id="ranking-class-label">Filter kelas</span>
+              <select id="ranking-class-filter" aria-label="Filter ranking berdasarkan kelas"><option value="">Semua kelas</option></select>
+            </div>
           </div>
           <div class="leaderboard-list" id="leaderboard-list" role="list" aria-label="Semua peringkat akun" aria-live="polite"><p class="ranking-empty">Memuat ranking...</p></div>
           <p class="dashboard-subtle" id="leaderboard-updated">Diperbarui otomatis setiap 20 detik.</p>
@@ -672,8 +753,8 @@
                 <input id="profile-avatar-url" type="hidden">
               </div>
               <div class="settings-field">
-                <label for="profile-class">Kelas</label>
-                <select id="profile-class" name="class_name" required></select>
+                <span class="dropdown-field-label" id="profile-class-label">Kelas</span>
+                <select id="profile-class" name="class_name" aria-label="Pilih kelas" required></select>
                 <span class="settings-help" id="profile-level-value">Level 7</span>
               </div>
               <div class="settings-field">
@@ -1284,6 +1365,156 @@
       element.append(image);
     }
 
+    function syncAnimatedSelect(select) {
+      const wrapper = select.parentElement;
+      if (!wrapper?.classList.contains("animated-select")) return;
+      const selectedOption = Array.from(select.options).find(option => option.value === select.value);
+      const value = wrapper.querySelector(".animated-select-value");
+      if (value) value.textContent = selectedOption?.textContent || "Pilih kelas";
+      wrapper.querySelectorAll(".animated-select-option").forEach(option => {
+        option.setAttribute("aria-selected", String(option.dataset.value === select.value));
+      });
+    }
+
+    function enhanceClassSelect(select) {
+      if (select.parentElement?.classList.contains("animated-select")) return;
+      const labelId = select.id === "profile-class" ? "profile-class-label" : "ranking-class-label";
+      const wrapper = document.createElement("div");
+      wrapper.className = "animated-select";
+      select.before(wrapper);
+      wrapper.append(select);
+      select.classList.add("animated-select-native");
+      select.tabIndex = -1;
+      select.setAttribute("aria-hidden", "true");
+
+      const trigger = document.createElement("button");
+      trigger.type = "button";
+      trigger.className = "animated-select-trigger";
+      trigger.setAttribute("role", "combobox");
+      trigger.setAttribute("aria-haspopup", "listbox");
+      trigger.setAttribute("aria-expanded", "false");
+      trigger.setAttribute("aria-labelledby", labelId);
+      trigger.setAttribute("aria-controls", `${select.id}-menu`);
+      trigger.innerHTML = '<span class="animated-select-value"></span><span class="animated-select-caret" aria-hidden="true"></span>';
+
+      const menu = document.createElement("div");
+      menu.id = `${select.id}-menu`;
+      menu.className = "animated-select-menu";
+      menu.setAttribute("role", "listbox");
+      menu.setAttribute("aria-labelledby", labelId);
+      menu.setAttribute("aria-hidden", "true");
+
+      let previousGrade = "";
+      Array.from(select.options).forEach((option, index) => {
+        const grade = option.value.slice(0, 1);
+        if (grade && grade !== previousGrade) {
+          const group = document.createElement("div");
+          group.className = "animated-select-group";
+          group.textContent = `Kelas ${grade}`;
+          menu.append(group);
+          previousGrade = grade;
+        }
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "animated-select-option";
+        item.id = `${select.id}-option-${index}`;
+        item.dataset.value = option.value;
+        item.tabIndex = -1;
+        item.setAttribute("role", "option");
+        item.setAttribute("aria-selected", "false");
+        const badge = document.createElement("span");
+        badge.className = "animated-select-grade";
+        badge.textContent = grade || "ALL";
+        const text = document.createElement("span");
+        text.textContent = option.textContent;
+        item.append(badge, text);
+        menu.append(item);
+      });
+      wrapper.append(trigger, menu);
+
+      let activeIndex = 0;
+      const getOptions = () => Array.from(menu.querySelectorAll(".animated-select-option"));
+      const setActiveIndex = index => {
+        const options = getOptions();
+        if (!options.length) return;
+        activeIndex = Math.max(0, Math.min(index, options.length - 1));
+        options.forEach((option, optionIndex) => option.classList.toggle("is-active", optionIndex === activeIndex));
+        trigger.setAttribute("aria-activedescendant", options[activeIndex].id);
+        options[activeIndex].scrollIntoView({ block: "nearest" });
+      };
+      const chooseOption = option => {
+        select.value = option.dataset.value;
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+        close(true);
+      };
+      const close = (restoreFocus = false) => {
+        wrapper.classList.remove("is-open");
+        trigger.setAttribute("aria-expanded", "false");
+        menu.setAttribute("aria-hidden", "true");
+        trigger.removeAttribute("aria-activedescendant");
+        if (restoreFocus) trigger.focus();
+      };
+      const open = () => {
+        wrapper.classList.add("is-open");
+        trigger.setAttribute("aria-expanded", "true");
+        menu.setAttribute("aria-hidden", "false");
+        const options = getOptions();
+        setActiveIndex(Math.max(0, options.findIndex(option => option.dataset.value === select.value)));
+      };
+      getOptions().forEach(option => option.addEventListener("click", () => chooseOption(option)));
+      trigger.addEventListener("click", () => {
+        if (wrapper.classList.contains("is-open")) close();
+        else open();
+      });
+      trigger.addEventListener("keydown", event => {
+        const isOpen = wrapper.classList.contains("is-open");
+        const options = getOptions();
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+          event.preventDefault();
+          if (!isOpen) open();
+          else setActiveIndex(activeIndex + (event.key === "ArrowDown" ? 1 : -1));
+        } else if (event.key === "Home" || event.key === "End") {
+          event.preventDefault();
+          if (!isOpen) open();
+          setActiveIndex(event.key === "Home" ? 0 : options.length - 1);
+        } else if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          if (isOpen) chooseOption(options[activeIndex]);
+          else open();
+        } else if (event.key === "Escape" && isOpen) {
+          event.preventDefault();
+          close();
+        }
+      });
+      menu.addEventListener("keydown", event => {
+        const options = getOptions();
+        const index = options.indexOf(event.target.closest(".animated-select-option"));
+        let nextIndex = index;
+        if (event.key === "ArrowDown") nextIndex = Math.min(index + 1, options.length - 1);
+        else if (event.key === "ArrowUp") nextIndex = Math.max(index - 1, 0);
+        else if (event.key === "Home") nextIndex = 0;
+        else if (event.key === "End") nextIndex = options.length - 1;
+        else if (event.key === "Escape") {
+          event.preventDefault();
+          close(true);
+          return;
+        } else return;
+        event.preventDefault();
+        setActiveIndex(nextIndex);
+        options[nextIndex]?.focus();
+      });
+      wrapper.addEventListener("focusout", () => {
+        window.setTimeout(() => {
+          if (!wrapper.contains(document.activeElement)) close();
+        }, 0);
+      });
+      select.addEventListener("change", () => syncAnimatedSelect(select));
+      document.addEventListener("pointerdown", event => {
+        if (!wrapper.contains(event.target)) close();
+      });
+      syncAnimatedSelect(select);
+    }
+
     function updateProfilePresentation(profile) {
       currentProfile = profile;
       const displayName = profile?.display_name || "Learner";
@@ -1294,7 +1525,9 @@
       document.getElementById("sidebar-profile-meta").textContent = `${level} · Kelas ${className}`;
       renderAvatar(document.getElementById("sidebar-avatar"), profile?.avatar_url, displayName);
       document.getElementById("profile-name").value = displayName;
-      document.getElementById("profile-class").value = className;
+      const classSelect = document.getElementById("profile-class");
+      classSelect.value = className;
+      syncAnimatedSelect(classSelect);
       document.getElementById("profile-level-value").textContent = level;
       document.getElementById("profile-avatar-url").value = profile?.avatar_url || "";
       renderAvatar(document.getElementById("settings-avatar"), profile?.avatar_url, displayName);
@@ -1308,6 +1541,8 @@
       const filterSelect = document.getElementById("ranking-class-filter");
       settingsSelect.innerHTML = schoolClasses.map(value => `<option value="${value}">Kelas ${value}</option>`).join("");
       filterSelect.insertAdjacentHTML("beforeend", schoolClasses.map(value => `<option value="${value}">Kelas ${value}</option>`).join(""));
+      enhanceClassSelect(settingsSelect);
+      enhanceClassSelect(filterSelect);
     }
 
     function iconFor(type) {

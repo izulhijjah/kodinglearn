@@ -1,7 +1,7 @@
 # Struktur Kursus Introduction to Python
 
 **Sumber referensi:** [Sololearn — Introduction to Python](https://www.sololearn.com/en/learn/courses/python-introduction)  
-**Kursus CodingLearn:** [sololearn-python-introduction.html](./sololearn-python-introduction.html)  
+**Kursus CodingLearn:** [index.html](./index.html) · [sololearn-python-introduction.html](./sololearn-python-introduction.html)
 **Bahasa:** Indonesia · **Level:** Pemula
 
 ## Struktur materi
@@ -50,14 +50,15 @@ Autentikasi dan penyimpanan menggunakan Supabase:
 1. Buat project Supabase, lalu jalankan [`supabase/schema.sql`](./supabase/schema.sql) di SQL Editor. Skema menyiapkan bucket publik `avatars`, kebijakan unggah/hapus foto per akun, kolom profil, leaderboard lengkap, dan RPC penghapusan akun.
 2. Aktifkan provider Google dan email di **Authentication → Providers**. Untuk email OTP, atur template email agar mengirim token, misalnya `{{ .Token }}`; sesuaikan SMTP bila ingin mengirim melalui Gmail/provider sendiri. Rahasia Google OAuth tetap disimpan di Supabase, bukan di JavaScript browser.
 3. Tambahkan alamat halaman lokal dan GitHub Pages ke **Authentication → URL Configuration → Redirect URLs**. Set **Site URL** ke alamat utama deployment.
-4. Untuk uji lokal, salin `config.example.js` menjadi `config.js`, kemudian isi URL project dan publishable/anon key. Jalankan server lokal, misalnya `python -m http.server 8000`, lalu buka halaman melalui `http://localhost:8000/sololearn-python-introduction.html` (jangan gunakan `file://` untuk OAuth). `config.js` diabaikan Git; jangan commit file tersebut. Publishable/anon key boleh digunakan di browser jika RLS Supabase dikonfigurasi dengan benar.
-5. Untuk GitHub Pages, aktifkan GitHub Actions dan tambahkan repository secrets `SUPABASE_URL` serta `SUPABASE_ANON_KEY`. Workflow [deploy-pages.yml](./.github/workflows/deploy-pages.yml) membuat `config.js` saat build dan menerbitkan halaman.
+4. Untuk uji lokal, salin `config.example.js` menjadi `config.js`, kemudian isi URL project dan publishable/anon key. Jalankan server lokal, misalnya `python -m http.server 8000`, lalu buka halaman melalui `http://localhost:8000/` (jangan gunakan `file://` untuk OAuth). `config.js` diabaikan Git; jangan commit file tersebut. Publishable/anon key boleh digunakan di browser jika RLS Supabase dikonfigurasi dengan benar.
+5. Untuk GitHub Pages, aktifkan GitHub Actions dan tambahkan repository secrets `SUPABASE_URL` serta `SUPABASE_ANON_KEY` agar login dan penyimpanan akun aktif. Workflow [deploy-pages.yml](./.github/workflows/deploy-pages.yml) membuat `config.js` saat build dan menerbitkan `index.html`. Jika secret belum tersedia, halaman tetap diterbitkan tetapi fitur akun dinonaktifkan; tambahkan kedua secret untuk mengaktifkannya.
 
 Login dan penyimpanan akun memerlukan konfigurasi project Supabase yang valid; halaman tidak menyediakan penyimpanan akun lokal sebagai pengganti backend.
 
 ## Fitur antarmuka
 
 - Bar progres hijau beranimasi, animasi typing untuk prompt, dan pewarnaan sintaks kode.
+- Dropdown kelas memiliki animasi, indikator kelas, filter, serta navigasi keyboard.
 - Efek suara interaksi dapat dinyalakan atau dimatikan.
 - Dashboard menampilkan status belajar, jumlah poin, exam yang diselesaikan, dan ranking.
 - Preferensi gerakan dikurangi mengikuti pengaturan `prefers-reduced-motion` perangkat.
