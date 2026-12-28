@@ -661,7 +661,7 @@
         </form>
       </div>
       <p class="auth-message" id="auth-message" role="status" aria-live="polite"></p>
-      <p class="disclaimer hidden" id="auth-config-warning" role="alert">Halaman tetap dapat dibuka, tetapi login dan penyimpanan akun nonaktif sampai konfigurasi Supabase (SUPABASE_URL dan SUPABASE_ANON_KEY) tersedia.</p>
+      <p class="disclaimer hidden" id="auth-config-warning" role="alert">Login belum tersedia karena konfigurasi Supabase belum dimuat.</p>
     </section>
 
     <div id="dashboard-view" class="hidden">
@@ -1930,23 +1930,32 @@
       const verifyForm = document.getElementById("email-verify-form");
       const warning = document.getElementById("auth-config-warning");
       const supabaseLibrary = window.supabase;
-      if (!config?.supabaseUrl || !config?.supabaseAnonKey || !supabaseLibrary?.createClient) {
+      const disableAuth = message => {
+        warning.textContent = message;
         warning.classList.remove("hidden");
         googleButton.disabled = true;
         emailForm.querySelector("button").disabled = true;
         verifyForm.querySelector("button[type=submit]").disabled = true;
+      };
+      if (!supabaseLibrary?.createClient) {
+        disableAuth("Library Supabase gagal dimuat. Periksa koneksi dan pemuatan CDN.");
+        return;
+      }
+      if (!config?.supabaseUrl || !config?.supabaseAnonKey) {
+        disableAuth("Konfigurasi Supabase tidak ditemukan. Pastikan Pages memakai workflow GitHub Actions dan secrets SUPABASE_URL serta SUPABASE_ANON_KEY sudah diisi.");
         return;
       }
 
       supabaseClient = supabaseLibrary.createClient(config.supabaseUrl, config.supabaseAnonKey, {
         auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
       });
+      const authRedirectTo = new URL(window.location.pathname, window.location.origin).href;
       googleButton.addEventListener("click", async () => {
         setAuthMessage("Mengarahkan ke Google...");
         try {
           const { error } = await supabaseClient.auth.signInWithOAuth({
             provider: "google",
-            options: { redirectTo: `${window.location.origin}${window.location.pathname}` }
+            options: { redirectTo: authRedirectTo }
           });
           if (error) throw error;
         } catch (error) {
@@ -1964,7 +1973,7 @@
         try {
           const { error } = await supabaseClient.auth.signInWithOtp({
             email,
-            options: { shouldCreateUser: true }
+            options: { shouldCreateUser: true, emailRedirectTo: authRedirectTo }
           });
           if (error) throw error;
           document.getElementById("otp-panel").classList.remove("hidden");
