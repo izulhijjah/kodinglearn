@@ -1,0 +1,2186 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>CodingLearn | Python for Beginners</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --blue: #1596f5;
+      --blue-dark: #087bc9;
+      --green: #39b54a;
+      --ink: #273444;
+      --muted: #758494;
+      --line: #e4eaf0;
+      --surface: #fff;
+      --page: #f4f7fa;
+      --code: #1c1f22;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font: 15px/1.55 Inter, "Segoe UI", Arial, sans-serif;
+    }
+    button, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .topbar {
+      height: 58px;
+      padding: 0 max(22px, calc((100% - 1080px) / 2));
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: var(--blue);
+      color: white;
+      font-size: 17px;
+      font-weight: 800;
+    }
+    .brand-name { color: #263747; font-size: 16px; font-weight: 750; }
+    .topbar-tag {
+      margin-left: auto;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .sfx-toggle {
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: #526679;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .sfx-toggle[aria-pressed="true"] { border-color: #bce4c4; color: #288442; }
+    .top-progress-track { position: relative; height: 5px; overflow: hidden; background: #e5eee7; }
+    .top-progress-fill {
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, #32a852, #56d36c);
+      box-shadow: 0 0 8px rgb(57 181 74 / 45%);
+      transition: width .75s cubic-bezier(.2,.75,.25,1);
+    }
+    .top-progress-track::after {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -25%;
+      width: 25%;
+      background: linear-gradient(90deg, transparent, rgb(255 255 255 / 75%), transparent);
+      animation: progress-glide 2.4s ease-in-out infinite;
+      content: "";
+      pointer-events: none;
+    }
+    @keyframes progress-glide { to { left: 110%; } }
+    .page { width: min(100% - 32px, 1220px); margin: 30px auto 64px; }
+    .hero {
+      margin-bottom: 22px;
+      padding: 26px 30px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      box-shadow: 0 3px 14px rgb(34 57 78 / 4%);
+    }
+    .eyebrow {
+      color: var(--blue-dark);
+      font-size: 12px;
+      font-weight: 750;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 5px 0 8px; color: #203246; font-size: clamp(24px, 4vw, 32px); line-height: 1.2; }
+    h2 { margin: 0; color: #273c50; font-size: 21px; }
+    h3 { margin: 0; font-size: 17px; }
+    p { margin: 8px 0; }
+    .hero p { max-width: 720px; color: #627386; }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .pill {
+      padding: 4px 9px;
+      border-radius: 20px;
+      background: #edf6fd;
+      color: #167ec0;
+      font-size: 12px;
+      font-weight: 650;
+    }
+    .pill.green { background: #eaf7ed; color: #288442; }
+    .overview-card, .activity-card, .result-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      box-shadow: 0 3px 14px rgb(34 57 78 / 4%);
+    }
+    .overview-card { padding: 23px 26px; }
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .section-heading p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    .overall-progress { min-width: 185px; text-align: right; }
+    .overall-progress strong { display: block; font-size: 13px; }
+    .progress-track {
+      height: 7px;
+      margin-top: 7px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: #e5e8eb;
+    }
+    .progress-fill { width: 0; height: 100%; background: var(--green); transition: width .75s cubic-bezier(.2,.75,.25,1); }
+    .module { margin-top: 25px; }
+    .module-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 10px;
+      color: #536679;
+      font-size: 13px;
+      font-weight: 750;
+      letter-spacing: .02em;
+      text-transform: uppercase;
+    }
+    .module-title::before { width: 4px; height: 18px; border-radius: 5px; background: var(--blue); content: ""; }
+    .unit-list { display: grid; gap: 9px; }
+    .unit-card {
+      width: 100%;
+      min-height: 72px;
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border: 1px solid #edf1f4;
+      border-radius: 8px;
+      background: #f8fafb;
+      color: inherit;
+      text-align: left;
+      transition: border-color .15s ease, background .15s ease, transform .15s ease;
+    }
+    .unit-card:hover, .unit-card:focus-visible {
+      transform: translateY(-1px);
+      border-color: #a9d8f8;
+      background: #f1f9ff;
+      outline: none;
+    }
+    .unit-icon { color: var(--blue); font-size: 21px; text-align: center; }
+    .unit-kind { display: block; color: #8391a0; font-size: 11px; line-height: 1.3; }
+    .unit-name { display: block; color: #293a4b; font-size: 15px; font-weight: 700; }
+    .unit-desc { display: block; margin-top: 2px; color: #718194; font-size: 12px; }
+    .unit-status { color: #8493a1; font-size: 13px; text-align: right; white-space: nowrap; }
+    .unit-status.done { color: #319746; font-weight: 750; }
+    .disclaimer {
+      margin: 18px 0 0;
+      padding: 12px 14px;
+      border-left: 3px solid #f2b63f;
+      border-radius: 4px;
+      background: #fff9e9;
+      color: #78643a;
+      font-size: 12px;
+    }
+    .hidden { display: none !important; }
+
+    .activity-card { max-width: 760px; margin: 0 auto; overflow: hidden; }
+    .activity-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 15px 22px;
+      border-bottom: 1px solid #eff2f5;
+    }
+    .icon-button {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: #72869b;
+      font-size: 22px;
+    }
+    .icon-button:hover { background: #f0f5f8; color: var(--blue-dark); }
+    .activity-progress { flex: 1; }
+    .activity-progress .progress-track { margin: 0; height: 7px; }
+    .step-label { min-width: 72px; color: var(--muted); font-size: 12px; text-align: right; }
+    .save-status { max-width: 160px; color: #718194; font-size: 11px; text-align: right; }
+    .save-status.error { color: #b42318; }
+    .activity-content { padding: 25px clamp(18px, 5vw, 38px) 32px; }
+    .activity-type { color: var(--blue-dark); font-size: 12px; font-weight: 750; text-transform: uppercase; }
+    .activity-content h2 { margin-top: 3px; color: #168ce3; }
+    .activity-description { margin: 7px 0 18px; color: #637387; }
+    .material-panel {
+      margin: 0 0 22px;
+      padding: 15px 17px;
+      border: 1px solid #dceaf4;
+      border-radius: 7px;
+      background: #f5fbff;
+    }
+    .material-panel h3 { margin-bottom: 5px; color: #326180; font-size: 13px; }
+    .material-panel p { color: #526779; font-size: 13px; }
+    .material-panel pre {
+      overflow: auto;
+      margin: 10px 0 0;
+      padding: 12px;
+      border-radius: 5px;
+      background: var(--code);
+      color: #f3f5f7;
+      font: 13px/1.6 Consolas, "Courier New", monospace;
+    }
+    .question-count { color: #8090a0; font-size: 12px; font-weight: 700; text-transform: uppercase; }
+    .question-prompt { margin: 9px 0 15px; color: #263746; font-size: 17px; font-weight: 650; }
+    .question-code {
+      overflow: auto;
+      margin: 12px 0 16px;
+      padding: 15px 17px;
+      border-radius: 4px;
+      background: var(--code);
+      color: #f6f6f6;
+      font: 14px/1.65 Consolas, "Courier New", monospace;
+    }
+    .python-code { color: #f6f6f6; }
+    .py-keyword { color: #ff79c6; }
+    .py-string { color: #f1fa8c; }
+    .py-number { color: #bd93f9; }
+    .py-function { color: #8be9fd; }
+    .py-comment { color: #87939e; font-style: italic; }
+    .py-operator { color: #ffb86c; }
+    .py-builtin { color: #50d6c6; }
+    .question-prompt { min-height: 1.6em; }
+    .typing-caret {
+      display: inline-block;
+      width: 2px;
+      height: 1em;
+      margin-left: 3px;
+      vertical-align: -2px;
+      background: var(--green);
+      animation: caret-blink .75s steps(2, start) infinite;
+    }
+    @keyframes caret-blink { to { visibility: hidden; } }
+    .choices { display: grid; gap: 8px; }
+    .choice {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 48px;
+      padding: 10px 13px;
+      border: 2px solid #d4dde5;
+      border-radius: 5px;
+      background: #fff;
+      color: #3d5062;
+      cursor: pointer;
+      font: 14px/1.4 Consolas, "Courier New", monospace;
+      transition: border-color .15s ease, background .15s ease;
+    }
+    .choice:hover { border-color: #91cafa; background: #f8fcff; }
+    .choice:has(input:checked) { border-color: var(--blue); background: #f4faff; }
+    .choice.correct-choice { border-color: var(--green); background: #f0faf2; }
+    .choice.wrong-choice { border-color: #e36a62; background: #fff5f4; }
+    .choice input { accent-color: var(--blue); }
+    .code-editor-label { display: block; margin-bottom: 6px; color: #6e7e8e; font-size: 12px; font-weight: 700; }
+    .code-editor-wrap {
+      position: relative;
+      min-height: 142px;
+      overflow: hidden;
+      border: 1px solid #30373d;
+      border-radius: 5px;
+      background: var(--code);
+    }
+    .code-live-preview {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      margin: 0;
+      padding: 14px;
+      color: #f5f5f5;
+      font: 14px/1.65 Consolas, "Courier New", monospace;
+      tab-size: 4;
+      white-space: pre;
+      pointer-events: none;
+    }
+    .editor-placeholder { color: #77828b; }
+    .code-editor {
+      position: relative;
+      display: block;
+      width: 100%;
+      min-height: 142px;
+      resize: vertical;
+      padding: 14px;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      caret-color: #f5f5f5;
+      font: 14px/1.65 Consolas, "Courier New", monospace;
+      tab-size: 4;
+      white-space: pre;
+    }
+    .code-editor:focus { box-shadow: inset 0 0 0 2px rgb(21 150 245 / 55%); }
+    .code-editor::selection { background: rgb(21 150 245 / 35%); }
+    .answer-solution { margin-top: 9px; }
+    .answer-solution pre { overflow: auto; margin: 0; padding: 12px; border-radius: 5px; background: var(--code); }
+    .hint { margin-top: 7px; color: #8290a0; font-size: 12px; }
+    .feedback {
+      margin-top: 15px;
+      padding: 11px 13px;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+    .feedback.good { border: 1px solid #bce4c4; background: #effaf1; color: #24743a; }
+    .feedback.retry { border: 1px solid #f1d5a4; background: #fff8e8; color: #795e21; }
+    .activity-actions { display: flex; justify-content: space-between; gap: 12px; margin-top: 20px; }
+    .button {
+      min-height: 42px;
+      padding: 9px 18px;
+      border: 0;
+      border-radius: 5px;
+      background: var(--blue);
+      color: white;
+      font-weight: 700;
+    }
+    .button:hover { background: var(--blue-dark); }
+    .button.secondary { border: 1px solid #d8e1e8; background: white; color: #526679; }
+    .button.secondary:hover { background: #f4f7fa; }
+    .button:disabled { cursor: not-allowed; opacity: .55; }
+    .result-card { max-width: 620px; margin: 24px auto; padding: 34px; text-align: center; }
+    .result-icon { width: 68px; height: 68px; display: grid; place-items: center; margin: 0 auto 14px; border-radius: 50%; background: #eaf7ed; color: var(--green); font-size: 34px; }
+    .result-score { margin: 12px 0 2px; color: #168ce3; font-size: 48px; font-weight: 800; line-height: 1.1; }
+    .result-detail { color: #667789; }
+    .result-message { margin: 16px 0 22px; color: #405568; }
+    .result-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+    .footer { margin-top: 24px; color: #8390a0; font-size: 12px; text-align: center; }
+    .footer a { color: var(--blue-dark); }
+    .account-controls { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+    .account-name { max-width: 180px; overflow: hidden; color: #526679; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+    .auth-card, .dashboard-card {
+      padding: 26px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      box-shadow: 0 3px 14px rgb(34 57 78 / 4%);
+    }
+    .auth-card { max-width: 620px; margin: 40px auto; }
+    .auth-card h1 { margin-top: 8px; }
+    .auth-card > p { color: #667789; }
+    .auth-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 22px; }
+    .auth-option { padding: 18px; border: 1px solid var(--line); border-radius: 8px; }
+    .auth-option h2 { margin-bottom: 12px; font-size: 16px; }
+    .auth-option p { min-height: 42px; color: var(--muted); font-size: 12px; }
+    .google-button { width: 100%; min-height: 42px; border: 1px solid #d8e1e8; border-radius: 5px; background: #fff; color: #34485a; font-weight: 700; }
+    .google-button:hover { border-color: #a9d8f8; background: #f6fbff; }
+    .auth-form { display: grid; gap: 9px; }
+    .auth-form label { color: #526679; font-size: 12px; font-weight: 700; }
+    .auth-form input {
+      width: 100%;
+      min-height: 41px;
+      padding: 9px 11px;
+      border: 1px solid #cad5df;
+      border-radius: 5px;
+      color: var(--ink);
+      font: inherit;
+    }
+    .auth-form input:focus { border-color: var(--blue); outline: 2px solid rgb(21 150 245 / 18%); }
+    .auth-message { min-height: 22px; margin-top: 14px; color: #526679; font-size: 13px; }
+    .auth-message.error { color: #b42318; }
+    .auth-message.success { color: #288442; }
+    .otp-panel { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+    .dashboard-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+    .live-indicator { display: inline-flex; align-items: center; gap: 7px; color: #288442; font-size: 12px; font-weight: 700; }
+    .live-indicator::before { width: 8px; height: 8px; border-radius: 50%; background: #3dbb55; box-shadow: 0 0 0 3px #e7f7ea; content: ""; animation: live-pulse 1.7s ease-in-out infinite; }
+    @keyframes live-pulse { 50% { box-shadow: 0 0 0 6px rgb(61 187 85 / 8%); } }
+    .dashboard-grid { display: grid; grid-template-columns: minmax(220px, .8fr) minmax(0, 1.5fr); gap: 16px; margin-bottom: 20px; }
+    .stat-list { display: grid; gap: 10px; margin-top: 16px; }
+    .stat-item { padding: 12px; border-radius: 7px; background: #f5f9fc; }
+    .stat-value { display: block; color: #168ce3; font-size: 22px; font-weight: 800; }
+    .stat-label { color: #718194; font-size: 12px; }
+    .leaderboard-list { display: grid; gap: 6px; margin-top: 12px; }
+    .ranking-row {
+      display: grid;
+      grid-template-columns: 35px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 7px 10px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: #f7f9fb;
+      font-size: 12px;
+    }
+    .ranking-row.current-user { box-shadow: inset 3px 0 #39b54a; }
+    .ranking-position { color: #8291a0; font-weight: 750; }
+    .ranking-score { color: #168ce3; font-weight: 750; white-space: nowrap; }
+    .ranking-empty, .dashboard-subtle { color: #8291a0; font-size: 12px; }
+    .difficulty { display: inline-block; margin-left: 6px; padding: 2px 7px; border-radius: 12px; font-size: 10px; font-weight: 800; vertical-align: 2px; }
+    .difficulty.easy { background: #e8f7ed; color: #288442; }
+    .difficulty.medium { background: #fff4d8; color: #956600; }
+    .difficulty.hard { background: #fdebea; color: #b42318; }
+    .exam-breakdown { display: flex; justify-content: center; flex-wrap: wrap; gap: 16px; margin: 18px 0; color: #526679; font-size: 13px; }
+    .dashboard-shell { display: grid; grid-template: "main sidebar" / minmax(0, 1fr) 238px; align-items: start; gap: 18px; }
+    .dashboard-main { min-width: 0; grid-area: main; }
+    .account-sidebar {
+      position: sticky;
+      top: 16px;
+      display: grid;
+      gap: 14px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+      box-shadow: 0 3px 14px rgb(34 57 78 / 4%);
+      grid-area: sidebar;
+    }
+    .sidebar-profile { display: grid; justify-items: center; gap: 7px; padding: 5px 0 12px; text-align: center; }
+    .avatar { width: 76px; height: 76px; display: grid; place-items: center; overflow: hidden; border: 3px solid #e8f2fa; border-radius: 50%; background: #edf6fd; color: #167ec0; font-size: 25px; font-weight: 800; }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .sidebar-profile-name { max-width: 100%; overflow: hidden; font-size: 14px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+    .sidebar-profile-name, .sidebar-profile-meta { display: block; }
+    .sidebar-profile-meta { color: var(--muted); font-size: 12px; }
+    .account-nav { display: grid; gap: 5px; }
+    .account-nav button { min-height: 40px; padding: 8px 10px; border: 0; border-radius: 6px; background: transparent; color: #526679; text-align: left; font-weight: 650; }
+    .account-nav button:hover, .account-nav button[aria-current="page"] { background: #edf6fd; color: var(--blue-dark); }
+    .ranking-filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(150px, .55fr); gap: 9px; margin: 14px 0 10px; }
+    .ranking-filters label, .settings-field label { display: grid; gap: 5px; color: #526679; font-size: 12px; font-weight: 700; }
+    .ranking-filters input, .ranking-filters select, .settings-field input, .settings-field select, .settings-field textarea {
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 10px;
+      border: 1px solid #cad5df;
+      border-radius: 5px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+    }
+    .settings-field textarea { min-height: 130px; resize: vertical; font: 13px/1.5 Consolas, "Courier New", monospace; }
+    .ranking-filters input:focus, .ranking-filters select:focus, .settings-field input:focus, .settings-field select:focus, .settings-field textarea:focus { border-color: var(--blue); outline: 2px solid rgb(21 150 245 / 18%); }
+    .ranking-row {
+      grid-template-columns: 35px 48px minmax(0, 1fr) auto;
+      gap: 10px;
+      padding: 12px;
+      border-color: #e9eef2;
+    }
+    .ranking-row.rank-gold { border-color: #e8c45d; background: linear-gradient(105deg, #fff8dc, #fffdf5); }
+    .ranking-row.rank-silver { border-color: #b8c2cb; background: linear-gradient(105deg, #f0f3f6, #fff); }
+    .ranking-row.rank-bronze { border-color: #d6a078; background: linear-gradient(105deg, #fff0e5, #fffaf6); }
+    .ranking-row.current-user { box-shadow: inset 3px 0 #39b54a; }
+    .ranking-row .avatar { width: 44px; height: 44px; border-width: 2px; font-size: 15px; }
+    .ranking-person { min-width: 0; }
+    .ranking-person-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; }
+    .ranking-name { overflow-wrap: anywhere; font-size: 14px; font-weight: 800; }
+    .ranking-meta { color: #718194; font-size: 11px; font-weight: 500; }
+    .ranking-description { display: -webkit-box; max-height: 5.8em; margin-top: 4px; overflow: hidden; color: #526679; font-size: 12px; font-weight: 400; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
+    .markdown-preview > :first-child { margin-top: 0; }
+    .markdown-preview > :last-child { margin-bottom: 0; }
+    .markdown-preview p, .markdown-preview ul { margin: 4px 0; }
+    .markdown-preview ul { padding-left: 19px; }
+    .markdown-preview h1, .markdown-preview h2, .markdown-preview h3 { margin: 6px 0 3px; font-size: 1em; }
+    .markdown-preview code { padding: 1px 4px; border-radius: 3px; background: #edf1f4; font: .95em Consolas, "Courier New", monospace; }
+    .markdown-preview a { color: var(--blue-dark); }
+    .ranking-score { align-self: start; }
+    .settings-layout { display: grid; gap: 16px; }
+    .settings-card { padding: 22px; }
+    .settings-form { display: grid; gap: 15px; max-width: 760px; margin-top: 18px; }
+    .settings-profile-picture { display: flex; align-items: center; gap: 14px; }
+    .settings-profile-picture .avatar { flex: 0 0 72px; }
+    .settings-help { color: var(--muted); font-size: 12px; }
+    .markdown-editor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .markdown-editor-grid label { display: grid; gap: 6px; }
+    .markdown-editor-preview { min-height: 130px; padding: 10px; border: 1px solid var(--line); border-radius: 5px; background: #f8fafb; }
+    .settings-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+    .settings-message { min-height: 22px; font-size: 13px; }
+    .settings-message.error { color: #b42318; }
+    .settings-message.success { color: #288442; }
+    .danger-zone { border-color: #f0d1cf; }
+    .danger-zone h2 { color: #9d2e28; }
+    .danger-zone p { color: #786f6f; font-size: 13px; }
+    .button.danger { background: #bd3730; }
+    .button.danger:hover { background: #9d2e28; }
+
+    @media (max-width: 640px) {
+      .topbar { height: 52px; padding: 0 16px; }
+      .topbar-tag { display: none; }
+      .page { width: min(100% - 20px, 1000px); margin-top: 14px; }
+      .hero, .overview-card { padding: 19px 17px; }
+      .section-heading { align-items: start; flex-direction: column; }
+      .overall-progress { width: 100%; text-align: left; }
+      .unit-card { grid-template-columns: 28px minmax(0, 1fr) auto; gap: 9px; padding: 11px; }
+      .unit-desc { max-width: 240px; }
+      .activity-toolbar { padding: 11px 13px; }
+      .activity-content { padding: 20px 17px 24px; }
+      .result-card { padding: 27px 18px; }
+      .auth-card, .dashboard-card { padding: 19px 16px; }
+      .auth-card { margin-top: 20px; }
+      .auth-grid, .dashboard-grid, .ranking-filters, .markdown-editor-grid { grid-template-columns: 1fr; }
+      .account-name { display: none; }
+    }
+    @media (max-width: 820px) {
+      .dashboard-shell { grid-template: "sidebar" auto "main" 1fr / minmax(0, 1fr); }
+      .account-sidebar { position: static; }
+      .sidebar-profile { display: flex; justify-content: flex-start; text-align: left; }
+      .sidebar-profile .avatar { width: 48px; height: 48px; font-size: 16px; }
+      .account-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .account-nav button { text-align: center; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="topbar" aria-label="Navigasi kursus">
+    <span class="brand-mark" aria-hidden="true">C</span>
+    <span class="brand-name">CodingLearn</span>
+    <span class="topbar-tag">Python for Beginners</span>
+    <div class="account-controls hidden" id="account-controls">
+      <span class="account-name" id="account-name"></span>
+      <button class="button secondary" id="sign-out" type="button">Keluar</button>
+    </div>
+    <button class="sfx-toggle" id="sfx-toggle" type="button" aria-pressed="true" aria-label="Nonaktifkan efek suara">SFX: Aktif</button>
+  </nav>
+  <div class="top-progress-track" id="top-progress-track" role="progressbar" aria-label="Progres kursus" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <div class="top-progress-fill" id="top-progress-fill"></div>
+  </div>
+
+  <main class="page">
+    <section id="auth-view" class="auth-card" aria-labelledby="auth-heading">
+      <span class="eyebrow">Akun CodingLearn</span>
+      <h1 id="auth-heading">Masuk untuk mulai belajar</h1>
+      <p>Masuk menggunakan Google atau kode verifikasi yang dikirim ke email. Progres dan nilai tersimpan pada akunmu.</p>
+      <div class="auth-grid">
+        <section class="auth-option" aria-labelledby="google-heading">
+          <h2 id="google-heading">Google SSO</h2>
+          <p>Gunakan akun Google untuk masuk dengan aman.</p>
+          <button class="google-button" id="google-login" type="button">Lanjutkan dengan Google</button>
+        </section>
+        <section class="auth-option" aria-labelledby="email-heading">
+          <h2 id="email-heading">Email</h2>
+          <p>Kami akan mengirim kode sekali pakai ke emailmu.</p>
+          <form class="auth-form" id="email-request-form">
+            <label for="email-address">Alamat email</label>
+            <input id="email-address" name="email" type="email" autocomplete="email" required placeholder="nama@gmail.com">
+            <button class="button" id="send-email-code" type="submit">Kirim kode verifikasi</button>
+          </form>
+        </section>
+      </div>
+      <div class="otp-panel hidden" id="otp-panel">
+        <form class="auth-form" id="email-verify-form">
+          <label for="email-token">Kode verifikasi</label>
+          <input id="email-token" name="token" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required placeholder="Masukkan kode dari email">
+          <button class="button" type="submit">Verifikasi dan masuk</button>
+          <button class="button secondary" id="change-email" type="button">Gunakan email lain</button>
+        </form>
+      </div>
+      <p class="auth-message" id="auth-message" role="status" aria-live="polite"></p>
+      <p class="disclaimer hidden" id="auth-config-warning" role="alert">Supabase belum siap. Periksa konfigurasi config.js dan koneksi ke Supabase untuk mengaktifkan login.</p>
+    </section>
+
+    <div id="dashboard-view" class="hidden">
+      <div class="dashboard-shell">
+       <div class="dashboard-main">
+        <div id="dashboard-home-content">
+        <header class="hero">
+        <span class="eyebrow">Kursus pemula</span>
+        <h1>CodingLearn</h1>
+        <p>Kursus Introduction to Python: pelajari konsep dasar lewat materi ringkas, kuis pilihan ganda, dan latihan menulis kode.</p>
+        <div class="meta">
+          <span class="pill" id="course-count">20 unit · 172 soal contoh</span>
+          <span class="pill">Lesson · Practice · Quiz · Exam</span>
+          <span class="pill green">Progres tersimpan di akun</span>
+        </div>
+      </header>
+      <p id="dashboard-error" class="auth-message error" role="alert"></p>
+
+      <section class="dashboard-grid" aria-label="Ringkasan dashboard">
+        <section class="dashboard-card" aria-labelledby="status-heading">
+          <div class="dashboard-head">
+            <h2 id="status-heading">Status belajar</h2>
+          </div>
+          <p id="dashboard-welcome" class="dashboard-subtle"></p>
+          <div class="stat-list">
+            <div class="stat-item"><span class="stat-value" id="stat-completed">0 / 20</span><span class="stat-label">Unit selesai</span></div>
+            <div class="stat-item"><span class="stat-value" id="stat-points">0</span><span class="stat-label">Jawaban benar · total skor</span></div>
+            <div class="stat-item"><span class="stat-value" id="stat-exams">0</span><span class="stat-label">Exam selesai</span></div>
+          </div>
+        </section>
+        <section class="dashboard-card" aria-labelledby="leaderboard-heading">
+          <div class="dashboard-head">
+            <div><h2 id="leaderboard-heading">Score ranking</h2><p class="dashboard-subtle">Total jawaban benar; seri dipecahkan jumlah exam.</p></div>
+            <span class="live-indicator">LIVE</span>
+          </div>
+          <p class="dashboard-subtle">Akun berasal dari Google/email terverifikasi di Supabase; tidak ada akun ranking contoh.</p>
+          <p class="dashboard-subtle">Skor demo dinilai di browser dan belum anti-cheat.</p>
+          <div class="ranking-filters" aria-label="Filter ranking">
+            <label for="ranking-name-filter">Cari nama<input id="ranking-name-filter" type="search" autocomplete="off" placeholder="Ketik nama akun"></label>
+            <label for="ranking-class-filter">Filter kelas<select id="ranking-class-filter"><option value="">Semua kelas</option></select></label>
+          </div>
+          <div class="leaderboard-list" id="leaderboard-list" role="list" aria-label="Semua peringkat akun" aria-live="polite"><p class="ranking-empty">Memuat ranking...</p></div>
+          <p class="dashboard-subtle" id="leaderboard-updated">Diperbarui otomatis setiap 20 detik.</p>
+        </section>
+      </section>
+
+      <section id="course-view" class="overview-card" aria-labelledby="course-heading">
+        <div class="section-heading">
+          <div>
+            <h2 id="course-heading">Latihan dan kurikulum</h2>
+            <p id="overall-progress-label">0 dari 20 unit selesai</p>
+          </div>
+          <div class="overall-progress">
+            <strong id="course-progress-label">0% selesai</strong>
+            <div class="progress-track" id="course-progress-track" role="progressbar" aria-label="Progres kurikulum" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div class="progress-fill" id="overall-progress-fill"></div>
+            </div>
+          </div>
+        </div>
+        <div id="module-list"></div>
+      </section>
+
+        <p class="disclaimer"><strong>Catatan:</strong> Soal pada demo adalah contoh buatan, bukan salinan materi Sololearn. Halaman asli mencantumkan 34 pelajaran; daftar lengkapnya dimuat dinamis di situs Sololearn.</p>
+        </div>
+        <section id="activity-view" class="hidden" aria-live="polite"></section>
+        <section id="settings-view" class="settings-layout hidden" aria-labelledby="settings-heading">
+          <section class="dashboard-card settings-card">
+            <span class="eyebrow">Profil publik</span>
+            <h1 id="settings-heading">Pengaturan akun</h1>
+            <p class="dashboard-subtle">Informasi ini ditampilkan di ranking untuk akun yang sudah masuk.</p>
+            <form class="settings-form" id="profile-settings-form">
+              <div class="settings-field">
+                <label for="profile-name">Nama tampilan</label>
+                <input id="profile-name" name="display_name" type="text" required maxlength="40" autocomplete="nickname">
+              </div>
+              <div class="settings-field">
+                <label for="profile-avatar-file">Foto profil</label>
+                <div class="settings-profile-picture">
+                  <span class="avatar" id="settings-avatar" aria-label="Pratinjau foto profil"></span>
+                  <div>
+                    <input id="profile-avatar-file" type="file" accept="image/png,image/jpeg,image/webp">
+                    <p class="settings-help">PNG, JPG, atau WebP. Maksimal 2 MB.</p>
+                    <button class="button secondary" id="remove-profile-avatar" type="button">Hapus foto</button>
+                  </div>
+                </div>
+                <input id="profile-avatar-url" type="hidden">
+              </div>
+              <div class="settings-field">
+                <label for="profile-class">Kelas</label>
+                <select id="profile-class" name="class_name" required></select>
+                <span class="settings-help" id="profile-level-value">Level 7</span>
+              </div>
+              <div class="settings-field">
+                <label for="profile-description">Deskripsi (Markdown)</label>
+                <div class="markdown-editor-grid">
+                  <textarea id="profile-description" name="description" maxlength="5000" placeholder="Contoh:&#10;## Tentang saya&#10;Saya suka **Python** dan belajar `coding`."></textarea>
+                  <div>
+                    <span class="settings-help">Preview</span>
+                    <div class="markdown-editor-preview markdown-preview" id="profile-description-preview"></div>
+                  </div>
+                </div>
+              </div>
+              <p class="settings-message" id="profile-settings-message" role="status" aria-live="polite"></p>
+              <button class="button" id="save-profile-settings" type="submit">Simpan profil</button>
+            </form>
+          </section>
+          <section class="dashboard-card settings-card danger-zone">
+            <h2>Zona berbahaya</h2>
+            <p>Keluar dari akun atau hapus akun CodingLearn beserta progres dan nilainya. Penghapusan akun tidak dapat dibatalkan.</p>
+            <div class="settings-actions">
+              <button class="button secondary" id="settings-sign-out" type="button">Keluar</button>
+              <button class="button danger" id="delete-account" type="button">Hapus akun</button>
+            </div>
+          </section>
+        </section>
+       </div>
+       <aside class="account-sidebar" aria-label="Navigasi akun">
+         <div class="sidebar-profile">
+           <span class="avatar" id="sidebar-avatar"></span>
+           <span><span class="sidebar-profile-name" id="sidebar-profile-name">Akun CodingLearn</span><span class="sidebar-profile-meta" id="sidebar-profile-meta">Level 7 · Kelas 7A</span></span>
+         </div>
+         <nav class="account-nav" aria-label="Navigasi dashboard">
+           <button type="button" data-account-view="home" aria-current="page">Dashboard</button>
+           <button type="button" data-account-view="practice">Latihan</button>
+           <button type="button" data-account-view="ranking">Ranking</button>
+           <button type="button" data-account-view="settings">Pengaturan</button>
+         </nav>
+       </aside>
+      </div>
+    </div>
+    <footer class="footer">Sumber kursus: <a href="https://www.sololearn.com/en/learn/courses/python-introduction" target="_blank" rel="noopener noreferrer">Sololearn — Introduction to Python</a></footer>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script>
+    const units = [
+      {
+        module: "Module 1 · Python Basics", type: "Lesson", title: "Hello, Python!",
+        description: "Kenali program Python pertama dan fungsi print().",
+        material: { text: "Fungsi print() menampilkan nilai atau teks ke layar. Teks harus ditulis di dalam tanda kutip.", code: 'print("Hello, world!")' },
+        questions: [
+          choice("Fungsi apa yang menampilkan teks ke layar?", ["input()", "print()", "show()", "write()"], 1, "print() digunakan untuk menampilkan output."),
+          codeQuestion("Tulis satu baris kode untuk menampilkan teks Hello, world!", 'print("Hello, world!")', [/print\s*\(\s*["']hello,\s*world!["']\s*\)/i], 'Gunakan print() dan bungkus teks dengan tanda kutip.')
+        ]
+      },
+      {
+        module: "Module 1 · Python Basics", type: "Lesson", title: "Strings",
+        description: "Simpan dan tampilkan teks menggunakan string.",
+        material: { text: "String adalah kumpulan karakter yang ditulis di antara tanda kutip tunggal atau ganda.", code: 'name = "Ayu"\nprint(name)' },
+        questions: [
+          choice("Manakah contoh nilai string yang benar?", ["Python", '"Python"', "['Python']", "True"], 1, 'String harus diapit tanda kutip, misalnya "Python".'),
+          codeQuestion("Buat variabel name berisi Ayu, lalu tampilkan variabel tersebut.", 'name = "Ayu"\nprint(name)', [/name\s*=\s*["']ayu["']/i, /print\s*\(\s*name\s*\)/i], "Buat assignment untuk name lalu panggil print(name).")
+        ]
+      },
+      {
+        module: "Module 1 · Python Basics", type: "Practice", title: "Tampilkan Sapaan",
+        description: "Latihan menggunakan input() dan print().",
+        questions: [
+          codeQuestion("Minta nama dengan input(), lalu tampilkan sapaan Halo, diikuti nama.", 'name = input("Nama: ")\nprint("Halo, " + name)', [/name\s*=\s*input\s*\(/i, /print\s*\(/i, /halo/i, /name/i], "Gunakan input() untuk mengisi name dan print() untuk menampilkan sapaan."),
+          choice("Nilai yang dikembalikan input() bertipe apa secara default?", ["int", "float", "str", "bool"], 2, "input() mengembalikan teks (string).")
+        ]
+      },
+      {
+        module: "Module 1 · Python Basics", type: "Practice", title: "Gabungkan Teks",
+        description: "Latihan menggabungkan string dengan operator +.",
+        questions: [
+          choice('Apa hasil dari "Py" + "thon"?', ["Py thon", "Python", "Py+thon", "Error"], 1, "Operator + menggabungkan kedua string tanpa menambah spasi."),
+          codeQuestion('Buat variabel first dengan nilai "Halo" dan tampilkan nilainya.', 'first = "Halo"\nprint(first)', [/first\s*=\s*["']halo["']/i, /print\s*\(\s*first\s*\)/i], "Pastikan variabel first diberi string dan kemudian dicetak.")
+        ]
+      },
+      {
+        module: "Module 2 · Variables & Data Types", type: "Lesson", title: "Variables",
+        description: "Simpan nilai ke dalam variabel dan gunakan kembali.",
+        material: { text: "Assignment menggunakan tanda = untuk menyimpan nilai ke variabel. Nama variabel dapat digunakan untuk merujuk kembali ke nilainya.", code: "score = 10\nprint(score)" },
+        questions: [
+          choice("Operator apa yang dipakai untuk memberi nilai ke variabel?", ["==", "=", ":", "->"], 1, "Tanda = melakukan assignment; == membandingkan nilai."),
+          codeQuestion("Buat variabel score bernilai 10 dan tampilkan nilainya.", "score = 10\nprint(score)", [/score\s*=\s*10\b/i, /print\s*\(\s*score\s*\)/i], "Buat assignment score = 10 dan tampilkan dengan print(score).")
+        ]
+      },
+      {
+        module: "Module 2 · Variables & Data Types", type: "Lesson", title: "Data Types",
+        description: "Bedakan integer, float, string, dan boolean.",
+        material: { text: "Python menentukan tipe nilai dari data yang disimpan. Pembagian biasa seperti 5/2 menghasilkan float.", code: "whole_number = 5\nprice = 2.5\nis_ready = True" },
+        questions: [
+          choice("Apa tipe data dari hasil 5/2 di Python 3?", ["string", "integer", "float", "boolean"], 2, "Hasil 5/2 adalah 2.5, bertipe float."),
+          codeQuestion("Buat variabel price yang menyimpan angka desimal 2.5.", "price = 2.5", [/price\s*=\s*2\.5\b/i], "Gunakan assignment price = 2.5.")
+        ]
+      },
+      {
+        module: "Module 2 · Variables & Data Types", type: "Practice", title: "Hitung Total",
+        description: "Tulis kode sederhana menggunakan variabel dan perkalian.",
+        questions: [
+          codeQuestion("Buat price = 10 dan quantity = 3, hitung total, lalu tampilkan total.", "price = 10\nquantity = 3\ntotal = price * quantity\nprint(total)", [/price\s*=\s*10\b/i, /quantity\s*=\s*3\b/i, /total\s*=\s*price\s*\*\s*quantity/i, /print\s*\(\s*total\s*\)/i], "Gunakan price * quantity untuk menghitung total."),
+          choice("Jika price = 10 dan quantity = 3, berapa nilai total?", ["13", "30", "103", "7"], 1, "10 dikalikan 3 menghasilkan 30.")
+        ]
+      },
+      {
+        module: "Module 2 · Variables & Data Types", type: "Practice", title: "Konversi Input",
+        description: "Ubah teks dari input() menjadi bilangan bulat.",
+        questions: [
+          choice("Fungsi apa yang mengubah teks menjadi integer?", ["str()", "int()", "float()", "bool()"], 1, "int() mengubah nilai yang valid menjadi bilangan bulat."),
+          codeQuestion('Simpan input("Umur: ") sebagai integer ke variabel age.', 'age = int(input("Umur: "))', [/age\s*=\s*int\s*\(\s*input\s*\(/i], "Gabungkan int() dengan input() saat assignment ke age.")
+        ]
+      },
+      {
+        module: "Module 2 · Variables & Data Types", type: "Quiz", title: "Module 2 Quiz",
+        description: "Uji pemahaman variabel, tipe data, dan operasi dasar.",
+        questions: [
+          choice("Manakah nilai bertipe boolean?", ['"True"', "True", "1.0", '"1"'], 1, "True tanpa tanda kutip adalah boolean."),
+          choice("Apa hasil dari 8 // 3?", ["2", "2.66", "3", "Error"], 0, "// melakukan pembagian bulat."),
+          codeQuestion("Tulis kode untuk memberi nilai 7 ke variable attempts.", "attempts = 7", [/attempts\s*=\s*7\b/i], "Gunakan assignment attempts = 7."),
+          choice("Apa tipe nilai 3.14?", ["integer", "float", "string", "boolean"], 1, "Bilangan desimal bertipe float.")
+        ]
+      },
+      {
+        module: "Module 3 · Decisions & Lists", type: "Lesson", title: "If and Else",
+        description: "Buat program memilih tindakan berdasarkan kondisi.",
+        material: { text: "if menjalankan kode saat kondisinya benar. else memberi jalur alternatif saat kondisi salah.", code: 'if score >= 75:\n    print("Lulus")\nelse:\n    print("Coba lagi")' },
+        questions: [
+          choice("Blok mana yang berjalan saat kondisi if bernilai False?", ["if", "else", "Keduanya", "Tidak ada"], 1, "Blok else berjalan jika kondisi if False."),
+          codeQuestion('Tulis kondisi untuk menampilkan "Lulus" jika score minimal 75.', 'if score >= 75:\n    print("Lulus")', [/if\s+score\s*>=\s*75\s*:/i, /print\s*\(\s*["']lulus["']\s*\)/i], "Gunakan if score >= 75: lalu tampilkan Lulus.")
+        ]
+      },
+      {
+        module: "Module 3 · Decisions & Lists", type: "Lesson", title: "Lists",
+        description: "Simpan beberapa nilai dalam satu list dan akses item dengan indeks.",
+        material: { text: "List ditulis menggunakan tanda kurung siku. Indeks item dimulai dari 0.", code: 'colors = ["red", "blue"]\nprint(colors[0])' },
+        questions: [
+          choice("Indeks item pertama dalam list Python adalah ...", ["0", "1", "-1", "Tidak memiliki indeks"], 0, "Indeks list dimulai dari 0."),
+          codeQuestion('Buat list colors berisi "red" dan "blue", lalu tampilkan item pertama.', 'colors = ["red", "blue"]\nprint(colors[0])', [/colors\s*=\s*\[\s*["']red["']\s*,\s*["']blue["']\s*\]/i, /print\s*\(\s*colors\s*\[\s*0\s*\]\s*\)/i], "Buat list colors dan akses colors[0].")
+        ]
+      },
+      {
+        module: "Module 3 · Decisions & Lists", type: "Practice", title: "Cek Kelulusan",
+        description: "Latihan menulis percabangan if/else.",
+        questions: [
+          codeQuestion('Jika score >= 75 tampilkan "Lulus", selain itu tampilkan "Belum lulus".', 'if score >= 75:\n    print("Lulus")\nelse:\n    print("Belum lulus")', [/if\s+score\s*>=\s*75\s*:/i, /print\s*\(\s*["']lulus["']\s*\)/i, /else\s*:/i, /print\s*\(\s*["']belum lulus["']\s*\)/i], "Tulis blok if dan else dengan indentasi untuk kedua print()."),
+          choice("Kondisi mana yang memeriksa apakah x tidak sama dengan 0?", ["x = 0", "x == 0", "x != 0", "x => 0"], 2, "Operator != berarti tidak sama dengan.")
+        ]
+      },
+      {
+        module: "Module 3 · Decisions & Lists", type: "Practice", title: "Ambil Item List",
+        description: "Buat list dan baca item menggunakan indeks.",
+        questions: [
+          codeQuestion("Buat numbers = [4, 8, 12], lalu tampilkan item kedua.", "numbers = [4, 8, 12]\nprint(numbers[1])", [/numbers\s*=\s*\[\s*4\s*,\s*8\s*,\s*12\s*\]/i, /print\s*\(\s*numbers\s*\[\s*1\s*\]\s*\)/i], "Item kedua berada pada indeks 1."),
+          choice("Apa hasil dari len([4, 8, 12])?", ["2", "3", "4", "12"], 1, "len() mengembalikan jumlah item, yaitu 3.")
+        ]
+      },
+      {
+        module: "Module 3 · Decisions & Lists", type: "Quiz", title: "Module 3 Quiz",
+        description: "Kuis campuran tentang kondisi dan list.",
+        questions: [
+          choice("Operator untuk memeriksa nilai lebih besar atau sama dengan adalah ...", [">", ">=", "=>", "=="], 1, "Operator yang benar adalah >=."),
+          choice("Bagaimana menambahkan item baru ke list items?", ["items.add(x)", "items.push(x)", "items.append(x)", "append.items(x)"], 2, "Method list.append(x) menambahkan item di akhir list."),
+          codeQuestion("Tulis kode untuk menampilkan angka pertama dari list values.", "print(values[0])", [/print\s*\(\s*values\s*\[\s*0\s*\]\s*\)/i], "Indeks item pertama adalah 0."),
+          choice("Apa hasil dari len(['a', 'b'])?", ["1", "2", "3", "Error"], 1, "List tersebut memiliki dua item.")
+        ]
+      },
+      {
+        module: "Module 4 · Functions", type: "Lesson", title: "Functions",
+        description: "Kelompokkan kode yang dapat digunakan kembali.",
+        material: { text: "Gunakan kata kunci def untuk mendefinisikan fungsi. Panggil fungsi dengan nama dan tanda kurung.", code: 'def greet(name):\n    print("Hello, " + name)\n\ngreet("Ayu")' },
+        questions: [
+          choice("Kata kunci untuk mendefinisikan fungsi Python adalah ...", ["func", "define", "def", "function"], 2, "Definisi fungsi Python dimulai dengan def."),
+          codeQuestion('Buat fungsi greet() yang menampilkan "Hi".', 'def greet():\n    print("Hi")', [/def\s+greet\s*\(\s*\)\s*:/i, /print\s*\(\s*["']hi["']\s*\)/i], "Definisikan greet dengan def lalu panggil print() di dalamnya.")
+        ]
+      },
+      {
+        module: "Module 4 · Functions", type: "Practice", title: "Buat Fungsi Sapaan",
+        description: "Tulis fungsi sederhana dengan parameter.",
+        questions: [
+          codeQuestion('Buat fungsi greet(name) yang menampilkan "Hello, " dan nilai name.', 'def greet(name):\n    print("Hello, " + name)', [/def\s+greet\s*\(\s*name\s*\)\s*:/i, /print\s*\(\s*["']hello,\s*["']\s*\+\s*name\s*\)/i], "Gunakan parameter name dan gabungkan dengan teks sapaan."),
+          choice("Bagaimana memanggil fungsi bernama greet tanpa parameter?", ["call greet", "greet()", "def greet", "greet[]"], 1, "Panggil fungsi menggunakan nama diikuti tanda kurung: greet().")
+        ]
+      }
+    ];
+
+    const bonusQuestions = [
+      choice("Apa output dari kode berikut?", ["6", "7", "34", "Error"], 1, "print() menampilkan hasil 3 + 4, yaitu 7.", "print(3 + 4)"),
+      choice('Apa hasil dari "Code" + "Learn"?', ["Code Learn", "CodeLearn", "Code+Learn", "Error"], 1, "Operator + menggabungkan string tanpa spasi.", 'course = "Code" + "Learn"\nprint(course)'),
+      codeQuestion('Tulis kode untuk menampilkan "Selamat belajar!" menggunakan print().', 'print("Selamat belajar!")', [/print\s*\(\s*["']selamat belajar!["']\s*\)/i], "Tampilkan teks di dalam print() dan tanda kutip."),
+      choice('Apa yang dicetak oleh print("Hi" + " there")?', ["Hi there", "HiThere", "Hi + there", "Error"], 0, 'String kedua sudah diawali spasi.', 'print("Hi" + " there")'),
+      choice("Setelah x = 4 lalu x = 9, berapa nilai x?", ["4", "9", "13", "Error"], 1, "Assignment kedua mengganti nilai variabel menjadi 9.", "x = 4\nx = 9\nprint(x)"),
+      choice('Nilai "7" tanpa kutip bertipe integer; bagaimana tipe nilai "7" yang dikutip?', ["integer", "float", "string", "boolean"], 2, "Teks di dalam kutip adalah string.", 'value = "7"\nprint(type(value))'),
+      codeQuestion("Hitung hasil 10 dikali 3 dan simpan ke total.", "total = 10 * 3", [/total\s*=\s*10\s*\*\s*3\b/i], "Gunakan operator * untuk perkalian."),
+      codeQuestion("Ubah input angka menjadi integer dan simpan ke variabel age.", 'age = int(input("Age: "))', [/age\s*=\s*int\s*\(\s*input\s*\(/i], "Bungkus input() dengan int() sebelum menyimpannya."),
+      choice("Apa output dari kode berikut?", ["6", "8", "9", "12"], 2, "** adalah operator pangkat: 3 pangkat 2 sama dengan 9.", "print(3 ** 2)"),
+      codeQuestion('Jika temp < 20, tampilkan "Dingin".', 'if temp < 20:\n    print("Dingin")', [/if\s+temp\s*<\s*20\s*:/i, /print\s*\(\s*["']dingin["']\s*\)/i], "Gunakan kondisi if temp < 20 dan tampilkan teks Dingin."),
+      codeQuestion("Tambahkan item 5 ke list numbers menggunakan append().", "numbers.append(5)", [/numbers\s*\.\s*append\s*\(\s*5\s*\)/i], "Panggil method append() pada list numbers."),
+      choice("Berapa banyak cabang yang dipilih pada satu evaluasi if/else?", ["Tidak ada batas", "Paling banyak satu cabang", "Selalu dua cabang", "Hanya cabang else"], 1, "Pada satu evaluasi, blok if atau blok else yang berjalan."),
+      choice("Pada list values = [10, 20, 30], indeks nilai 30 adalah ...", ["0", "1", "2", "3"], 2, "Indeks mulai dari 0, jadi item ketiga memiliki indeks 2.", "values = [10, 20, 30]\nprint(values[2])"),
+      codeQuestion("Tampilkan item kedua dari list letters.", "print(letters[1])", [/print\s*\(\s*letters\s*\[\s*1\s*\]\s*\)/i], "Indeks item kedua adalah 1."),
+      codeQuestion("Buat fungsi double(number) yang mengembalikan number * 2.", "def double(number):\n    return number * 2", [/def\s+double\s*\(\s*number\s*\)\s*:/i, /return\s+number\s*\*\s*2/i], "Definisikan fungsi dengan def dan kembalikan hasil perkalian."),
+      choice("Apa manfaat utama membuat fungsi?", ["Mengulang kode secara manual", "Menggunakan kembali blok kode", "Menghapus variabel", "Mengubah string menjadi integer"], 1, "Fungsi membantu mengelompokkan dan menggunakan kembali kode.")
+    ];
+    units.forEach((unit, index) => unit.questions.push(bonusQuestions[index]));
+
+    function numericOutputQuestion(code, result) {
+      return choice(
+        "Apa output dari kode berikut?",
+        [String(result + 1), String(result), String(result - 1), "Error"],
+        1,
+        `Kode tersebut menghasilkan ${result}.`,
+        code
+      );
+    }
+
+    const examTemplates = [
+      {
+        module: "Module 1 · Python Basics",
+        easy: [
+          v => numericOutputQuestion(`print(${2 + v} + ${3 + v})`, 5 + 2 * v),
+          v => choice(`Apa hasil dari "${v ? "Learn" : "Code"}" + "${v ? "Py" : "Learn"}"?`, [v ? "LearnPy" : "CodeLearn", v ? "Learn Py" : "Code Learn", v ? "PyLearn" : "LearnCode", "Error"], 0, "Operator + menyambungkan teks secara langsung."),
+          () => choice("Apa tipe nilai yang dikembalikan input() secara default?", ["int", "str", "bool", "float"], 1, "input() menghasilkan teks bertipe str."),
+          v => codeQuestion(`Tulis kode untuk menampilkan "${v ? "Start" : "Ready"}".`, `print("${v ? "Start" : "Ready"}")`, [new RegExp(`print\\s*\\(\\s*["']${v ? "Start" : "Ready"}["']\\s*\\)`, "i")], "Gunakan print() dengan string di dalam tanda kutip."),
+          v => choice("Tanda yang dipakai untuk menyimpan nilai ke variabel adalah ...", ["==", "=", "!=", ":"], 1, "Tanda sama dengan tunggal melakukan assignment.")
+        ],
+        medium: [
+          v => numericOutputQuestion(`value = ${4 + v}\nprint(value * ${3 + v})`, (4 + v) * (3 + v)),
+          v => codeQuestion("Hitung luas dan simpan ke variabel area.", `width = ${3 + v}\nheight = ${4 + v}\narea = width * height`, [/width\s*=\s*\d+/i, /height\s*=\s*\d+/i, /area\s*=\s*width\s*\*\s*height/i], "Simpan hasil perkalian width dan height ke area."),
+          v => choice(`Berapa hasil len("${v ? "Learning" : "Python"}")?`, [String(v ? 7 : 5), String(v ? 8 : 6), String(v ? 9 : 7), "Error"], 1, "len() menghitung jumlah karakter pada string."),
+          v => codeQuestion("Gabungkan first dan last dengan satu spasi lalu simpan ke full_name.", `first = "Ada"\nlast = "Lovelace"\nfull_name = first + " " + last`, [/full_name\s*=\s*first\s*\+\s*["']\s+["']\s*\+\s*last/i], "Gabungkan variabel dengan operator + dan string spasi."),
+          v => choice("Operator mana yang melakukan pembagian bulat?", ["/", "//", "%", "**"], 1, "// membulatkan hasil pembagian ke bawah.")
+        ],
+        hard: [
+          v => numericOutputQuestion(`print(${2 + v} + ${3 + v} * 2)`, 8 + 3 * v),
+          v => codeQuestion("Simpan hasil 8 + 2 * 3 ke result, lalu tampilkan result.", "result = 8 + 2 * 3\nprint(result)", [/result\s*=\s*8\s*\+\s*2\s*\*\s*3/i, /print\s*\(\s*result\s*\)/i], "Buat assignment ekspresi lalu cetak variabel result."),
+          v => codeQuestion(`Tampilkan sapaan dengan f-string untuk nama "${v ? "Rina" : "Dina"}".`, `name = "${v ? "Rina" : "Dina"}"\nprint(f"Hello, {name}")`, [/name\s*=\s*["'][a-z]+["']/i, /print\s*\(\s*f["']hello,\s*\{name\}["']\s*\)/i], "Gunakan f-string untuk menyisipkan variabel name."),
+          v => choice(`Apa tipe hasil dari ${v ? "7 / 2" : "5 / 2"} di Python 3?`, ["integer", "float", "string", "boolean"], 1, "Operator / menghasilkan nilai float."),
+          v => codeQuestion("Ubah input angka menjadi integer dan simpan ke count.", 'count = int(input("Count: "))', [/count\s*=\s*int\s*\(\s*input\s*\(/i], "Gunakan int() untuk mengubah input menjadi bilangan bulat.")
+        ]
+      },
+      {
+        module: "Module 2 · Variables & Data Types",
+        easy: [
+          v => choice(`Apa tipe nilai ${v ? "2.75" : "3.5"}?`, ["int", "float", "str", "bool"], 1, "Bilangan desimal bertipe float."),
+          v => codeQuestion(`Buat variabel level bernilai ${v ? 4 : 2}.`, `level = ${v ? 4 : 2}`, [new RegExp(`level\\s*=\\s*${v ? 4 : 2}\\b`)], "Gunakan assignment untuk menyimpan nilai ke level."),
+          v => choice("Manakah nilai boolean?", ['"False"', "False", '"0"', "0.0"], 1, "False tanpa tanda kutip adalah boolean."),
+          v => codeQuestion("Simpan input integer ke variabel age.", 'age = int(input("Age: "))', [/age\s*=\s*int\s*\(\s*input\s*\(/i], "Gunakan int(input(...)) untuk menyimpan bilangan bulat."),
+          v => numericOutputQuestion(`print(${6 + v} + ${2 + v})`, 8 + 2 * v)
+        ],
+        medium: [
+          v => numericOutputQuestion(`print(${2 + v} * 3 + 1)`, (2 + v) * 3 + 1),
+          v => codeQuestion("Hitung total dari price dan quantity.", `price = ${5 + v}\nquantity = ${2 + v}\ntotal = price * quantity`, [/price\s*=\s*\d+/i, /quantity\s*=\s*\d+/i, /total\s*=\s*price\s*\*\s*quantity/i], "Kalikan price dengan quantity dan simpan ke total."),
+          v => choice(`Apa hasil ${v ? "17" : "14"} // 3?`, [v ? "5" : "4", v ? "6" : "5", "3", "Error"], 0, "// menghasilkan hasil pembagian bulat."),
+          v => codeQuestion("Tambahkan 5 ke nilai balance yang sudah ada.", "balance = balance + 5", [/balance\s*=\s*balance\s*\+\s*5/i], "Gunakan assignment balance = balance + 5."),
+          v => choice("Apa tipe hasil input() sebelum dikonversi?", ["integer", "float", "string", "boolean"], 2, "input() mengembalikan string.")
+        ],
+        hard: [
+          v => numericOutputQuestion(`a = ${4 + v}\nb = ${3 + v}\nprint(a ** 2 - b)`, (4 + v) ** 2 - (3 + v)),
+          v => codeQuestion("Hitung subtotal lalu tambahkan tax ke total.", `subtotal = ${20 + v}\ntax = ${3 + v}\ntotal = subtotal + tax`, [/subtotal\s*=\s*\d+/i, /tax\s*=\s*\d+/i, /total\s*=\s*subtotal\s*\+\s*tax/i], "Buat dua variabel lalu jumlahkan keduanya ke total."),
+          v => choice(`Apa hasil dari ${v ? "9" : "7"} / 2?`, [v ? "4" : "3", v ? "4.5" : "3.5", v ? "5" : "4", "Error"], 1, "Pembagian / menghasilkan float, termasuk saat hasilnya desimal."),
+          v => codeQuestion("Ubah nilai teks input menjadi float dan simpan ke price.", 'price = float(input("Price: "))', [/price\s*=\s*float\s*\(\s*input\s*\(/i], "Gunakan float(input(...)) untuk menerima bilangan desimal."),
+          v => choice("Apa nilai dari bool(0)?", ["True", "False", "0", "Error"], 1, "Nilai numerik nol dianggap False.")
+        ]
+      },
+      {
+        module: "Module 3 · Decisions & Lists",
+        easy: [
+          v => choice(`Indeks item ${v ? "kedua" : "pertama"} di list adalah ...`, [v ? "0" : "0", v ? "1" : "1", "2", "-1"], v ? 1 : 0, "Indeks list dimulai dari 0."),
+          v => choice(`Jika score ${v ? "80" : "60"} dan syarat lulus >= 75, apakah kondisi benar?`, [v ? "True" : "False", v ? "False" : "True", "None", "Error"], v ? 0 : 1, "Bandingkan nilai score dengan batas 75."),
+          v => codeQuestion("Buat list colors dengan dua warna.", `colors = ["red", "${v ? "green" : "blue"}"]`, [/colors\s*=\s*\[\s*["']red["']\s*,\s*["'][a-z]+["']\s*\]/i], "Gunakan tanda kurung siku dan pisahkan item dengan koma."),
+          v => choice("Apa hasil len([2, 4, 6])?", ["2", "3", "6", "Error"], 1, "List tersebut berisi tiga item."),
+          v => choice("Blok alternatif untuk kondisi if yang False adalah ...", ["elif", "else", "then", "end"], 1, "else menyediakan jalur alternatif.")
+        ],
+        medium: [
+          v => numericOutputQuestion(`values = [${2 + v}, ${5 + v}, ${8 + v}]\nprint(values[1])`, 5 + v),
+          v => codeQuestion("Tambahkan angka 9 ke list scores.", "scores.append(9)", [/scores\s*\.\s*append\s*\(\s*9\s*\)/i], "Panggil method append() pada list scores."),
+          v => choice(`Apakah ${v ? "12" : "8"} > ${v ? "10" : "10"} and True bernilai ...?`, [v ? "True" : "False", v ? "False" : "True", "None", "Error"], v ? 0 : 1, "and hanya bernilai True jika kedua kondisi benar."),
+          v => codeQuestion('Tampilkan "Lulus" jika score >= 75.', 'if score >= 75:\n    print("Lulus")', [/if\s+score\s*>=\s*75\s*:/i, /print\s*\(\s*["']lulus["']\s*\)/i], "Gunakan if dengan operator >= dan blok print."),
+          v => choice("Apa hasil dari 10 % 3?", ["1", "2", "3", "0"], 0, "% menghasilkan sisa pembagian.")
+        ],
+        hard: [
+          v => codeQuestion('Jika age >= 18 tampilkan "Adult", selain itu "Minor".', 'if age >= 18:\n    print("Adult")\nelse:\n    print("Minor")', [/if\s+age\s*>=\s*18\s*:/i, /print\s*\(\s*["']adult["']\s*\)/i, /else\s*:/i, /print\s*\(\s*["']minor["']\s*\)/i], "Lengkapi cabang if dan else."),
+          v => choice(`Apa output values[${v ? "2" : "0"}] untuk values = [3, 6, 9]?`, [v ? "6" : "3", v ? "9" : "6", "3", "9"], v ? 1 : 0, "Ingat indeks list dimulai dari 0."),
+          v => codeQuestion("Periksa apakah angka berada di antara 1 dan 10.", "if number >= 1 and number <= 10:", [/if\s+number\s*>=\s*1\s+and\s+number\s*<=\s*10\s*:/i], "Gabungkan kedua kondisi dengan and."),
+          v => choice("Manakah kondisi yang berarti x berada di luar rentang 1 sampai 5?", ["x >= 1 and x <= 5", "x < 1 or x > 5", "x == 1", "x != 5"], 1, "Di luar rentang berarti di bawah batas bawah atau di atas batas atas."),
+          v => codeQuestion("Tampilkan jumlah item pada list items.", "print(len(items))", [/print\s*\(\s*len\s*\(\s*items\s*\)\s*\)/i], "Gunakan len(items) di dalam print().")
+        ]
+      },
+      {
+        module: "Module 4 · Functions",
+        easy: [
+          v => choice("Kata kunci untuk membuat fungsi adalah ...", ["function", "def", "fun", "make"], 1, "Definisi fungsi Python dimulai dengan def."),
+          v => codeQuestion("Buat fungsi bernama start tanpa parameter.", "def start():", [/def\s+start\s*\(\s*\)\s*:/i], "Gunakan sintaks def start():"),
+          v => choice(`Apa output dari len("${v ? "Coding" : "Python"}")?`, ["5", "6", "7", "Error"], 1, "Kedua kata tersebut memiliki enam karakter."),
+          v => choice("Bagaimana menjalankan fungsi greet?", ["run greet", "greet()", "def greet", "greet[]"], 1, "Panggil fungsi dengan nama dan tanda kurung."),
+          v => codeQuestion('Buat fungsi greet() yang mencetak "Hi".', 'def greet():\n    print("Hi")', [/def\s+greet\s*\(\s*\)\s*:/i, /print\s*\(\s*["']hi["']\s*\)/i], "Definisikan greet dan letakkan print di dalam fungsi.")
+        ],
+        medium: [
+          v => codeQuestion("Buat fungsi double(n) yang mengembalikan n dikali dua.", "def double(n):\n    return n * 2", [/def\s+double\s*\(\s*n\s*\)\s*:/i, /return\s+n\s*\*\s*2/i], "Gunakan parameter n dan return n * 2."),
+          v => choice(`Jika fungsi add(a, b) mengembalikan a + b, berapa add(${2 + v}, ${3 + v})?`, [String(4 + 2 * v), String(5 + 2 * v), String(6 + 2 * v), "Error"], 1, "Jumlahkan kedua argumen fungsi."),
+          v => codeQuestion("Tulis fungsi square(n) yang mengembalikan n * n.", "def square(n):\n    return n * n", [/def\s+square\s*\(\s*n\s*\)\s*:/i, /return\s+n\s*\*\s*n/i], "Gunakan return agar hasil fungsi dapat dipakai kembali."),
+          v => choice("Apa yang dikembalikan fungsi tanpa pernyataan return?", ["0", "False", "None", "Error"], 2, "Secara default, fungsi mengembalikan None."),
+          v => codeQuestion("Buat fungsi welcome(name) yang menampilkan name.", 'def welcome(name):\n    print(name)', [/def\s+welcome\s*\(\s*name\s*\)\s*:/i, /print\s*\(\s*name\s*\)/i], "Gunakan parameter name di dalam fungsi.")
+        ],
+        hard: [
+          v => codeQuestion("Buat fungsi is_adult(age) yang mengembalikan age >= 18.", "def is_adult(age):\n    return age >= 18", [/def\s+is_adult\s*\(\s*age\s*\)\s*:/i, /return\s+age\s*>=\s*18/i], "Kembalikan hasil perbandingan dari fungsi."),
+          v => choice(`Apa output dari fungsi yang mengembalikan ${3 + v} ** 2?`, [String((3 + v) ** 2 - 1), String((3 + v) ** 2), String((3 + v) ** 2 + 1), "Error"], 1, "Operator ** menghitung pangkat."),
+          v => codeQuestion("Buat fungsi total(price, quantity) yang mengembalikan hasil kali keduanya.", "def total(price, quantity):\n    return price * quantity", [/def\s+total\s*\(\s*price\s*,\s*quantity\s*\)\s*:/i, /return\s+price\s*\*\s*quantity/i], "Fungsi menerima dua parameter dan mengembalikan perkaliannya."),
+          v => choice("Mengapa fungsi memakai parameter?", ["Agar menerima nilai saat dipanggil", "Agar tidak bisa dipanggil", "Untuk menghapus nilai", "Untuk membuat komentar"], 0, "Parameter menerima data dari pemanggil fungsi."),
+          v => codeQuestion("Panggil fungsi greet dengan argumen Ada.", 'greet("Ada")', [/greet\s*\(\s*["']ada["']\s*\)/i], "Panggil fungsi dengan nama dan argumen di dalam tanda kurung.")
+        ]
+      }
+    ];
+
+    function buildExamQuestions(template) {
+      return ["easy", "medium", "hard"].flatMap(difficulty =>
+        Array.from({ length: 10 }, (_, index) => {
+          const variant = Math.floor(index / template[difficulty].length);
+          const question = template[difficulty][index % template[difficulty].length](variant);
+          question.difficulty = difficulty;
+          return question;
+        })
+      );
+    }
+
+    examTemplates.forEach((template, index) => {
+      units.push({
+        module: template.module,
+        type: "Exam",
+        title: `Module ${index + 1} Exam`,
+        description: "Ujian akhir modul: 30 soal Easy, Medium, dan Hard.",
+        questions: buildExamQuestions(template)
+      });
+    });
+
+    let supabaseClient = null;
+    let currentSession = null;
+    let dashboardUserId = null;
+    let progress = {};
+    let activeUnit = null;
+    let questionIndex = 0;
+    let correctAnswers = 0;
+    let answered = false;
+    let unitAnswers = [];
+    let currentDraft = null;
+    let saveTimer = null;
+    let leaderboardTimer = null;
+    let leaderboardBusy = false;
+    let progressSaveQueue = Promise.resolve();
+    let activeAttemptId = null;
+    let currentProfile = null;
+    let leaderboardRows = [];
+    let pendingAvatarPaths = [];
+    const schoolClasses = ["7A","7B","7C","7D","7E","7F","7G","7H","7I","7J","7K","8A","8B","8C","8D","8E","8F","8G","8H","8I","8J","8K","9A","9B","9C","9D","9E","9F","9G","9H","9I","9J","9K"];
+    let soundEnabled = true;
+    let audioContext = null;
+    let editorSfxPlayed = false;
+
+    function choice(prompt, options, answer, explanation, code) {
+      return { type: "choice", prompt, options, answer, explanation, code };
+    }
+
+    function codeQuestion(prompt, solution, patterns, explanation) {
+      return { type: "code", prompt, solution, patterns, explanation };
+    }
+
+    function highlightPython(source) {
+      const tokens = /(#.*$|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b(?:def|return|if|elif|else|for|while|in|and|or|not|is|import|from|as|class|pass|break|continue|True|False|None)\b|\b(?:print|input|len|range|int|float|str|bool|type|list|append)\b|\b\d+(?:\.\d+)?\b|(?:==|!=|<=|>=|\*\*|\/\/|[+\-*\/%=<>]))/gm;
+      let result = "";
+      let cursor = 0;
+      for (const match of source.matchAll(tokens)) {
+        const token = match[0];
+        const start = match.index;
+        result += escapeHtml(source.slice(cursor, start));
+        let className = "py-operator";
+        if (token.startsWith("#")) className = "py-comment";
+        else if (token.startsWith('"') || token.startsWith("'")) className = "py-string";
+        else if (/^(def|return|if|elif|else|for|while|in|and|or|not|is|import|from|as|class|pass|break|continue|True|False|None)$/.test(token)) className = "py-keyword";
+        else if (/^(print|input|len|range|int|float|str|bool|type|list|append)$/.test(token)) className = "py-builtin";
+        else if (/^\d/.test(token)) className = "py-number";
+        result += `<span class="${className}">${escapeHtml(token)}</span>`;
+        cursor = start + token.length;
+      }
+      return result + escapeHtml(source.slice(cursor));
+    }
+
+    function playSfx(kind) {
+      if (!soundEnabled) return;
+      const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextConstructor) return;
+      try {
+        audioContext ??= new AudioContextConstructor();
+        if (audioContext.state === "suspended") {
+          audioContext.resume().catch(error => console.warn("Audio context tidak dapat dilanjutkan.", error));
+        }
+        const notes = kind === "correct" ? [620, 830] : kind === "wrong" ? [260] : [500];
+        const start = audioContext.currentTime;
+        notes.forEach((frequency, index) => {
+          const oscillator = audioContext.createOscillator();
+          const gain = audioContext.createGain();
+          const onset = start + index * 0.09;
+          oscillator.type = "sine";
+          oscillator.frequency.setValueAtTime(frequency, onset);
+          gain.gain.setValueAtTime(0.0001, onset);
+          gain.gain.exponentialRampToValueAtTime(0.035, onset + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, onset + 0.13);
+          oscillator.connect(gain);
+          gain.connect(audioContext.destination);
+          oscillator.start(onset);
+          oscillator.stop(onset + 0.14);
+        });
+      } catch (error) {
+        console.warn("Efek suara tidak dapat diputar.", error);
+      }
+    }
+
+    function animateQuestionPrompt(text) {
+      const output = document.getElementById("question-prompt-text");
+      const caret = document.getElementById("question-prompt-caret");
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        output.textContent = text;
+        caret.classList.add("hidden");
+        return;
+      }
+      let index = 0;
+      const timer = window.setInterval(() => {
+        output.textContent = text.slice(0, ++index);
+        if (index >= text.length) {
+          window.clearInterval(timer);
+          caret.classList.add("hidden");
+        }
+      }, 18);
+    }
+
+    function updateCodePreview(field) {
+      const preview = document.getElementById("code-live-preview");
+      preview.innerHTML = field.value
+        ? highlightPython(field.value)
+        : '<span class="editor-placeholder"># Tulis kode Python di sini...</span>';
+      preview.parentElement.scrollTop = field.scrollTop;
+      preview.parentElement.scrollLeft = field.scrollLeft;
+    }
+
+    function setSaveStatus(message, isError = false) {
+      const status = document.getElementById("save-status");
+      if (!status) return;
+      status.textContent = message;
+      status.classList.toggle("error", isError);
+    }
+
+    async function saveUnitProgress(completed = false, score = null) {
+      if (!currentSession || !activeUnit) throw new Error("Sesi akun tidak tersedia.");
+      const savedState = {
+        questionIndex,
+        correctAnswers,
+        total: activeUnit.questions.length,
+        answers: [...unitAnswers],
+        draft: currentDraft,
+        attemptId: activeAttemptId,
+        activityType: activeUnit.type.toLowerCase()
+      };
+      const request = progressSaveQueue.catch(() => {}).then(() => supabaseClient.from("unit_progress").upsert({
+        user_id: currentSession.user.id,
+        unit_id: activeUnit.id,
+        module_id: activeUnit.module,
+        activity_type: activeUnit.type.toLowerCase(),
+        question_index: savedState.questionIndex,
+        correct_answers: savedState.correctAnswers,
+        total_questions: savedState.total,
+        answers: savedState.answers,
+        state: { draft: savedState.draft, attempt_id: savedState.attemptId },
+        completed,
+        score: completed ? score : null,
+        updated_at: new Date().toISOString()
+      }, { onConflict: "user_id,unit_id" }));
+      progressSaveQueue = request.then(() => undefined, () => undefined);
+      const { error } = await request;
+      if (error) throw error;
+      progress[activeUnit.id] = {
+        completed,
+        score: score ?? 0,
+        correct: savedState.correctAnswers,
+        total: savedState.total,
+        questionIndex: savedState.questionIndex,
+        answers: savedState.answers,
+        draft: savedState.draft,
+        attemptId: savedState.attemptId,
+        activityType: savedState.activityType
+      };
+      setSaveStatus("Progres tersimpan");
+    }
+
+    function scheduleProgressSave() {
+      if (!currentSession || !activeUnit) return;
+      setSaveStatus("Menyimpan progres...");
+      if (saveTimer) window.clearTimeout(saveTimer);
+      saveTimer = window.setTimeout(async () => {
+        try {
+          await saveUnitProgress();
+        } catch (error) {
+          console.error("Progres soal gagal disimpan.", error);
+          setSaveStatus(`Gagal menyimpan: ${error.message || "periksa koneksi"}`, true);
+        }
+      }, 650);
+    }
+
+    function feedbackMarkup(question, isCorrect) {
+      const solution = !isCorrect && question.type === "code"
+        ? `<div class="answer-solution"><span>Contoh jawaban:</span><pre><code class="python-code">${highlightPython(question.solution)}</code></pre></div>`
+        : "";
+      return `<p class="feedback ${isCorrect ? "good" : "retry"}" role="status">
+        ${isCorrect ? "Benar!" : "Belum tepat."} ${escapeHtml(question.explanation)}
+      </p>${solution}`;
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[character]);
+    }
+
+    function markdownInline(source) {
+      const protectedMarkup = [];
+      const protect = markup => {
+        const token = `\u0000${protectedMarkup.length}\u0000`;
+        protectedMarkup.push(markup);
+        return token;
+      };
+      let text = String(source)
+        .replace(/`([^`]+)`/g, (_match, code) => protect(`<code>${escapeHtml(code)}</code>`))
+        .replace(/\[([^\]]+)\]\(((?:https?:\/\/)[^\s)]+)\)/gi, (_match, label, url) =>
+          protect(`<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)}</a>`));
+      text = escapeHtml(text)
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/(^|[^*])\*([^*]+)\*(?!\*)/g, "$1<em>$2</em>");
+      return text.replace(/\u0000(\d+)\u0000/g, (_match, index) => protectedMarkup[Number(index)]);
+    }
+
+    function renderMarkdown(source) {
+      const lines = String(source || "").split(/\r?\n/);
+      let html = "";
+      let paragraph = [];
+      let inList = false;
+      const flushParagraph = () => {
+        if (paragraph.length) html += `<p>${paragraph.join("<br>")}</p>`;
+        paragraph = [];
+      };
+      const closeList = () => {
+        if (inList) html += "</ul>";
+        inList = false;
+      };
+      for (const line of lines) {
+        const heading = line.match(/^(#{1,3})\s+(.+)$/);
+        const item = line.match(/^\s*[-*]\s+(.+)$/);
+        if (!line.trim()) {
+          flushParagraph();
+          closeList();
+        } else if (heading) {
+          flushParagraph();
+          closeList();
+          const level = heading[1].length;
+          html += `<h${level}>${markdownInline(heading[2])}</h${level}>`;
+        } else if (item) {
+          flushParagraph();
+          if (!inList) {
+            html += "<ul>";
+            inList = true;
+          }
+          html += `<li>${markdownInline(item[1])}</li>`;
+        } else {
+          closeList();
+          paragraph.push(markdownInline(line));
+        }
+      }
+      flushParagraph();
+      closeList();
+      return html;
+    }
+
+    function safeAvatarUrl(value) {
+      if (!value) return "";
+      try {
+        const url = new URL(value, window.location.origin);
+        return url.protocol === "https:" || url.protocol === "http:" ? url.href : "";
+      } catch {
+        return "";
+      }
+    }
+
+    function renderAvatar(element, url, displayName) {
+      const initials = String(displayName || "Learner").trim().slice(0, 1).toUpperCase() || "L";
+      const source = safeAvatarUrl(url);
+      element.replaceChildren();
+      if (!source) {
+        element.textContent = initials;
+        return;
+      }
+      const image = document.createElement("img");
+      image.src = source;
+      image.alt = "";
+      image.loading = "lazy";
+      image.addEventListener("error", () => {
+        element.textContent = initials;
+      }, { once: true });
+      element.append(image);
+    }
+
+    function updateProfilePresentation(profile) {
+      currentProfile = profile;
+      const displayName = profile?.display_name || "Learner";
+      const className = profile?.class_name || "7A";
+      const level = `Level ${className.slice(0, 1)}`;
+      document.getElementById("account-name").textContent = displayName;
+      document.getElementById("sidebar-profile-name").textContent = displayName;
+      document.getElementById("sidebar-profile-meta").textContent = `${level} · Kelas ${className}`;
+      renderAvatar(document.getElementById("sidebar-avatar"), profile?.avatar_url, displayName);
+      document.getElementById("profile-name").value = displayName;
+      document.getElementById("profile-class").value = className;
+      document.getElementById("profile-level-value").textContent = level;
+      document.getElementById("profile-avatar-url").value = profile?.avatar_url || "";
+      renderAvatar(document.getElementById("settings-avatar"), profile?.avatar_url, displayName);
+      const description = profile?.description || "";
+      document.getElementById("profile-description").value = description;
+      document.getElementById("profile-description-preview").innerHTML = renderMarkdown(description);
+    }
+
+    function setupClassOptions() {
+      const settingsSelect = document.getElementById("profile-class");
+      const filterSelect = document.getElementById("ranking-class-filter");
+      settingsSelect.innerHTML = schoolClasses.map(value => `<option value="${value}">Kelas ${value}</option>`).join("");
+      filterSelect.insertAdjacentHTML("beforeend", schoolClasses.map(value => `<option value="${value}">Kelas ${value}</option>`).join(""));
+    }
+
+    function iconFor(type) {
+      return type === "Lesson" ? "▤" : type === "Practice" ? "✎" : type === "Exam" ? "▣" : "◎";
+    }
+
+    function setAuthMessage(message, kind = "") {
+      const element = document.getElementById("auth-message");
+      element.textContent = message;
+      element.className = `auth-message ${kind}`.trim();
+    }
+
+    function showAuthView() {
+      if (saveTimer) window.clearTimeout(saveTimer);
+      saveTimer = null;
+      currentSession = null;
+      dashboardUserId = null;
+      activeUnit = null;
+      activeAttemptId = null;
+      progress = {};
+      currentProfile = null;
+      leaderboardRows = [];
+      pendingAvatarPaths = [];
+      if (leaderboardTimer) window.clearInterval(leaderboardTimer);
+      leaderboardTimer = null;
+      document.getElementById("account-controls").classList.add("hidden");
+      document.getElementById("dashboard-view").classList.add("hidden");
+      document.getElementById("auth-view").classList.remove("hidden");
+      document.getElementById("email-verify-form").reset();
+      document.getElementById("otp-panel").classList.add("hidden");
+      document.getElementById("activity-view").classList.add("hidden");
+    }
+
+    function renderLeaderboard(rows) {
+      const list = document.getElementById("leaderboard-list");
+      if (!rows.length) {
+        list.innerHTML = '<p class="ranking-empty">Belum ada skor. Selesaikan unit untuk masuk ranking.</p>';
+        return;
+      }
+      const nameFilter = document.getElementById("ranking-name-filter").value.trim().toLocaleLowerCase("id");
+      const classFilter = document.getElementById("ranking-class-filter").value;
+      const filteredRows = rows.filter(row =>
+        String(row.display_name || "").toLocaleLowerCase("id").includes(nameFilter)
+        && (!classFilter || row.class_name === classFilter)
+      );
+      if (!filteredRows.length) {
+        list.innerHTML = '<p class="ranking-empty">Tidak ada akun yang cocok dengan filter.</p>';
+        return;
+      }
+      list.innerHTML = filteredRows.map(row => {
+        const position = Number(row.rank_position);
+        const medalClass = position === 1 ? "rank-gold" : position === 2 ? "rank-silver" : position === 3 ? "rank-bronze" : "";
+        const className = row.class_name || "7A";
+        const level = row.level || `Level ${className.slice(0, 1)}`;
+        const provider = row.provider === "google" ? "Google" : "Email terverifikasi";
+        return `<article class="ranking-row ${medalClass} ${row.is_current_user ? "current-user" : ""}" role="listitem">
+          <span class="ranking-position">#${position}</span>
+          <span class="avatar ranking-avatar" data-avatar-url="${escapeHtml(row.avatar_url || "")}" data-avatar-name="${escapeHtml(row.display_name || "Learner")}"></span>
+          <div class="ranking-person">
+            <div class="ranking-person-head">
+              <span class="ranking-name">${escapeHtml(row.display_name || "Learner")}${row.is_current_user ? " (Anda)" : ""}</span>
+              <span class="ranking-meta">${provider} · ${escapeHtml(level)} · Kelas ${escapeHtml(className)}</span>
+            </div>
+            <div class="ranking-description markdown-preview">${renderMarkdown(row.description || "") || '<span class="dashboard-subtle">Belum ada deskripsi.</span>'}</div>
+          </div>
+          <span class="ranking-score">${Number(row.total_correct || 0).toLocaleString("id-ID")} poin</span>
+        </article>`;
+      }).join("");
+      list.querySelectorAll(".ranking-avatar").forEach(element =>
+        renderAvatar(element, element.dataset.avatarUrl, element.dataset.avatarName)
+      );
+    }
+
+    async function refreshLeaderboard() {
+      if (!supabaseClient || !currentSession || leaderboardBusy) return;
+      leaderboardBusy = true;
+      try {
+        const { data, error } = await supabaseClient.rpc("get_leaderboard");
+        if (error) throw error;
+        leaderboardRows = data || [];
+        renderLeaderboard(leaderboardRows);
+        document.getElementById("leaderboard-updated").textContent = `Diperbarui ${new Date().toLocaleTimeString()}. Refresh otomatis tiap 20 detik.`;
+      } catch (error) {
+        console.error("Gagal memuat score ranking.", error);
+        document.getElementById("leaderboard-list").innerHTML = `<p class="ranking-empty">Ranking belum tersedia: ${escapeHtml(error.message || "periksa konfigurasi database")}.</p>`;
+      } finally {
+        leaderboardBusy = false;
+      }
+    }
+
+    async function loadDashboardData() {
+      if (!currentSession) return;
+      const user = currentSession.user;
+      const metadata = user.user_metadata || {};
+      const suggestedName = metadata.full_name || metadata.name || user.email?.split("@")[0] || "Learner";
+      const { error: profileError } = await supabaseClient.from("profiles").upsert({
+        user_id: user.id,
+        display_name: String(suggestedName).slice(0, 40),
+        avatar_url: metadata.avatar_url || null,
+        class_name: "7A",
+        description: ""
+      }, { onConflict: "user_id", ignoreDuplicates: true });
+      if (profileError) throw profileError;
+
+      const [progressResult, examResult, profileResult] = await Promise.all([
+        supabaseClient.from("unit_progress").select("unit_id,module_id,activity_type,question_index,correct_answers,total_questions,answers,state,completed,score,updated_at").eq("user_id", user.id),
+        supabaseClient.from("exam_attempts").select("correct_answers,score,completed_at").eq("user_id", user.id),
+        supabaseClient.from("profiles").select("display_name,avatar_url,class_name,description").eq("user_id", user.id).maybeSingle()
+      ]);
+      if (progressResult.error) throw progressResult.error;
+      if (examResult.error) throw examResult.error;
+      if (profileResult.error) throw profileResult.error;
+      updateProfilePresentation(profileResult.data || {
+        display_name: String(suggestedName).slice(0, 40),
+        avatar_url: metadata.avatar_url || null,
+        class_name: "7A",
+        description: ""
+      });
+
+      progress = Object.fromEntries((progressResult.data || []).map(row => [row.unit_id, {
+        completed: row.completed,
+        score: row.score || 0,
+        correct: row.correct_answers,
+        total: row.total_questions,
+        questionIndex: row.question_index,
+        answers: row.answers || [],
+        draft: row.state?.draft ?? null,
+        attemptId: row.state?.attempt_id ?? null,
+        activityType: row.activity_type
+      }]));
+      const rows = progressResult.data || [];
+      const completedCount = rows.filter(row => row.completed).length;
+      const completedActivityPoints = rows
+        .filter(row => row.completed && row.activity_type !== "exam")
+        .reduce((sum, row) => sum + row.correct_answers, 0);
+      const examPoints = (examResult.data || []).reduce((sum, row) => sum + row.correct_answers, 0);
+      document.getElementById("dashboard-welcome").textContent = `Masuk sebagai ${currentProfile.display_name}.`;
+      document.getElementById("stat-completed").textContent = `${completedCount} / ${units.length}`;
+      document.getElementById("stat-points").textContent = String(completedActivityPoints + examPoints);
+      document.getElementById("stat-exams").textContent = String((examResult.data || []).length);
+      renderCatalog();
+      await refreshLeaderboard();
+    }
+
+    async function enterDashboard(session) {
+      const userId = session?.user?.id;
+      if (!userId || dashboardUserId === userId) return;
+      currentSession = session;
+      dashboardUserId = userId;
+      const displayName = session.user.user_metadata?.full_name || session.user.user_metadata?.name || session.user.email || "Akun";
+      document.getElementById("account-name").textContent = displayName;
+      document.getElementById("account-controls").classList.remove("hidden");
+      document.getElementById("auth-view").classList.add("hidden");
+      document.getElementById("dashboard-view").classList.remove("hidden");
+      document.getElementById("dashboard-home-content").classList.remove("hidden");
+      document.getElementById("activity-view").classList.add("hidden");
+      document.getElementById("settings-view").classList.add("hidden");
+      setActiveAccountNavigation("home");
+      document.getElementById("dashboard-error").textContent = "";
+      try {
+        await loadDashboardData();
+      } catch (error) {
+        console.error("Gagal memuat data dashboard.", error);
+        document.getElementById("dashboard-error").textContent = `Data dashboard gagal dimuat: ${error.message || "periksa konfigurasi Supabase dan jalankan schema.sql"}.`;
+      }
+      if (leaderboardTimer) window.clearInterval(leaderboardTimer);
+      leaderboardTimer = window.setInterval(() => {
+        if (document.visibilityState === "visible") refreshLeaderboard();
+      }, 20000);
+    }
+
+    function setProfileSettingsMessage(message, kind = "") {
+      const element = document.getElementById("profile-settings-message");
+      element.textContent = message;
+      element.className = `settings-message ${kind}`.trim();
+    }
+
+    function setActiveAccountNavigation(view) {
+      document.querySelectorAll("[data-account-view]").forEach(button => {
+        if (button.dataset.accountView === view) button.setAttribute("aria-current", "page");
+        else button.removeAttribute("aria-current");
+      });
+    }
+
+    async function navigateAccountView(view) {
+      if (activeUnit && !document.getElementById("activity-view").classList.contains("hidden")) {
+        await returnToCourse();
+        if (!document.getElementById("activity-view").classList.contains("hidden")) return;
+      }
+      const isSettings = view === "settings";
+      document.getElementById("activity-view").classList.add("hidden");
+      document.getElementById("dashboard-home-content").classList.toggle("hidden", isSettings);
+      document.getElementById("settings-view").classList.toggle("hidden", !isSettings);
+      setActiveAccountNavigation(view === "practice" || view === "ranking" ? view : isSettings ? "settings" : "home");
+      if (view === "practice") document.getElementById("course-view").scrollIntoView({ behavior: "smooth", block: "start" });
+      else if (view === "ranking") document.getElementById("leaderboard-heading").scrollIntoView({ behavior: "smooth", block: "start" });
+      else window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function avatarStoragePath(url, userId) {
+      const source = safeAvatarUrl(url);
+      if (!source) return null;
+      try {
+        const avatarUrl = new URL(source);
+        const projectOrigin = new URL(window.CODINGLEARN_CONFIG.supabaseUrl).origin;
+        const prefix = "/storage/v1/object/public/avatars/";
+        if (avatarUrl.origin !== projectOrigin || !avatarUrl.pathname.startsWith(prefix)) return null;
+        const path = decodeURIComponent(avatarUrl.pathname.slice(prefix.length));
+        return path.startsWith(`${userId}/`) ? path : null;
+      } catch {
+        return null;
+      }
+    }
+
+    async function removeAvatarObjects(paths) {
+      const uniquePaths = [...new Set(paths.filter(Boolean))];
+      if (!uniquePaths.length) return;
+      const { error } = await supabaseClient.storage.from("avatars").remove(uniquePaths);
+      if (error) throw error;
+    }
+
+    async function saveProfileSettings(event) {
+      event.preventDefault();
+      if (!currentSession) return;
+      const button = document.getElementById("save-profile-settings");
+      button.disabled = true;
+      setProfileSettingsMessage("Menyimpan profil...");
+      const displayName = document.getElementById("profile-name").value.trim();
+      const className = document.getElementById("profile-class").value;
+      const description = document.getElementById("profile-description").value.trim();
+      const avatarUrl = document.getElementById("profile-avatar-url").value.trim() || null;
+      const oldAvatarPath = avatarStoragePath(currentProfile?.avatar_url, currentSession.user.id);
+      const newAvatarPath = avatarStoragePath(avatarUrl, currentSession.user.id);
+      try {
+        const { error } = await supabaseClient.from("profiles").update({
+          display_name: displayName,
+          class_name: className,
+          description,
+          avatar_url: avatarUrl,
+          updated_at: new Date().toISOString()
+        }).eq("user_id", currentSession.user.id);
+        if (error) throw error;
+        const savedProfile = {
+          ...currentProfile,
+          display_name: displayName,
+          class_name: className,
+          description,
+          avatar_url: avatarUrl
+        };
+        updateProfilePresentation(savedProfile);
+        const obsoletePaths = [...pendingAvatarPaths, oldAvatarPath].filter(path => path && path !== newAvatarPath);
+        try {
+          await removeAvatarObjects(obsoletePaths);
+          pendingAvatarPaths = [];
+        } catch (error) {
+          console.error("Profil tersimpan, tetapi foto lama gagal dihapus.", error);
+          setProfileSettingsMessage(`Profil tersimpan, tetapi foto lama gagal dihapus: ${error.message || "coba lagi nanti"}`, "error");
+          await refreshLeaderboard();
+          return;
+        }
+        setProfileSettingsMessage("Profil berhasil disimpan.", "success");
+        await refreshLeaderboard();
+      } catch (error) {
+        console.error("Penyimpanan profil gagal.", error);
+        setProfileSettingsMessage(`Profil gagal disimpan: ${error.message || "periksa koneksi dan schema Supabase"}`, "error");
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    async function uploadProfileAvatar(event) {
+      const input = event.currentTarget;
+      const file = input.files?.[0];
+      if (!file || !currentSession) return;
+      const extensions = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+      if (!extensions[file.type] || file.size > 2 * 1024 * 1024) {
+        setProfileSettingsMessage("Pilih gambar PNG, JPG, atau WebP berukuran maksimal 2 MB.", "error");
+        input.value = "";
+        return;
+      }
+      input.disabled = true;
+      setProfileSettingsMessage("Mengunggah foto...");
+      const path = `${currentSession.user.id}/avatar.${extensions[file.type]}`;
+      try {
+        const { error } = await supabaseClient.storage.from("avatars").upload(path, file, {
+          cacheControl: "3600",
+          contentType: file.type,
+          upsert: true
+        });
+        if (error) throw error;
+        const { data } = supabaseClient.storage.from("avatars").getPublicUrl(path);
+        const avatarUrl = `${data.publicUrl}?v=${Date.now()}`;
+        document.getElementById("profile-avatar-url").value = avatarUrl;
+        pendingAvatarPaths.push(path);
+        renderAvatar(document.getElementById("settings-avatar"), avatarUrl, document.getElementById("profile-name").value);
+        setProfileSettingsMessage("Foto siap digunakan. Simpan profil untuk menerapkannya.", "success");
+      } catch (error) {
+        console.error("Unggah foto profil gagal.", error);
+        setProfileSettingsMessage(`Foto gagal diunggah: ${error.message || "periksa bucket avatars"}`, "error");
+      } finally {
+        input.disabled = false;
+        input.value = "";
+      }
+    }
+
+    async function signOutAccount() {
+      try {
+        if (activeUnit && !progress[activeUnit.id]?.completed) {
+          if (saveTimer) window.clearTimeout(saveTimer);
+          saveTimer = null;
+          await saveUnitProgress();
+        }
+        await progressSaveQueue;
+        const { error } = await supabaseClient.auth.signOut();
+        if (error) throw error;
+      } catch (error) {
+        console.error("Keluar dari akun gagal.", error);
+        document.getElementById("dashboard-error").textContent = `Gagal keluar atau menyimpan progres: ${error.message}`;
+        setProfileSettingsMessage(`Gagal keluar: ${error.message}`, "error");
+      }
+    }
+
+    async function deleteAccount() {
+      if (!currentSession || !window.confirm("Hapus akun CodingLearn beserta seluruh progres dan nilai? Tindakan ini tidak dapat dibatalkan.")) return;
+      const button = document.getElementById("delete-account");
+      button.disabled = true;
+      setProfileSettingsMessage("Menghapus foto dan data akun...");
+      try {
+        const userId = currentSession.user.id;
+        let offset = 0;
+        while (true) {
+          const { data, error } = await supabaseClient.storage.from("avatars").list(userId, { limit: 100, offset });
+          if (error) throw error;
+          const files = data || [];
+          await removeAvatarObjects(files.map(file => `${userId}/${file.name}`));
+          if (files.length < 100) break;
+          offset += files.length;
+        }
+        const { error } = await supabaseClient.rpc("delete_my_account");
+        if (error) throw error;
+        const { error: signOutError } = await supabaseClient.auth.signOut({ scope: "local" });
+        if (signOutError) throw signOutError;
+        showAuthView();
+        setAuthMessage("Akun CodingLearn dan progresnya berhasil dihapus.", "success");
+      } catch (error) {
+        console.error("Penghapusan akun gagal.", error);
+        setProfileSettingsMessage(`Akun belum dihapus: ${error.message || "coba lagi"}`, "error");
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    function initializeAccountInterface() {
+      setupClassOptions();
+      document.querySelectorAll("[data-account-view]").forEach(button =>
+        button.addEventListener("click", () => navigateAccountView(button.dataset.accountView))
+      );
+      document.getElementById("ranking-name-filter").addEventListener("input", () => renderLeaderboard(leaderboardRows));
+      document.getElementById("ranking-class-filter").addEventListener("change", () => renderLeaderboard(leaderboardRows));
+      document.getElementById("profile-class").addEventListener("change", event => {
+        document.getElementById("profile-level-value").textContent = `Level ${event.currentTarget.value.slice(0, 1)}`;
+      });
+      document.getElementById("profile-description").addEventListener("input", event => {
+        document.getElementById("profile-description-preview").innerHTML = renderMarkdown(event.currentTarget.value);
+      });
+      document.getElementById("profile-name").addEventListener("input", event => {
+        renderAvatar(document.getElementById("settings-avatar"), document.getElementById("profile-avatar-url").value, event.currentTarget.value);
+      });
+      document.getElementById("profile-settings-form").addEventListener("submit", saveProfileSettings);
+      document.getElementById("profile-avatar-file").addEventListener("change", uploadProfileAvatar);
+      document.getElementById("remove-profile-avatar").addEventListener("click", () => {
+        document.getElementById("profile-avatar-url").value = "";
+        renderAvatar(document.getElementById("settings-avatar"), "", document.getElementById("profile-name").value);
+        setProfileSettingsMessage("Foto akan dihapus setelah profil disimpan.");
+      });
+      document.getElementById("settings-sign-out").addEventListener("click", signOutAccount);
+      document.getElementById("sign-out").addEventListener("click", signOutAccount);
+      document.getElementById("delete-account").addEventListener("click", deleteAccount);
+    }
+
+    async function initializeSupabase() {
+      const config = window.CODINGLEARN_CONFIG;
+      const googleButton = document.getElementById("google-login");
+      const emailForm = document.getElementById("email-request-form");
+      const verifyForm = document.getElementById("email-verify-form");
+      const warning = document.getElementById("auth-config-warning");
+      const supabaseLibrary = window.supabase;
+      if (!config?.supabaseUrl || !config?.supabaseAnonKey || !supabaseLibrary?.createClient) {
+        warning.classList.remove("hidden");
+        googleButton.disabled = true;
+        emailForm.querySelector("button").disabled = true;
+        verifyForm.querySelector("button[type=submit]").disabled = true;
+        return;
+      }
+
+      supabaseClient = supabaseLibrary.createClient(config.supabaseUrl, config.supabaseAnonKey, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      });
+      googleButton.addEventListener("click", async () => {
+        setAuthMessage("Mengarahkan ke Google...");
+        try {
+          const { error } = await supabaseClient.auth.signInWithOAuth({
+            provider: "google",
+            options: { redirectTo: `${window.location.origin}${window.location.pathname}` }
+          });
+          if (error) throw error;
+        } catch (error) {
+          console.error("Google SSO gagal.", error);
+          setAuthMessage(error.message || "Google SSO gagal. Periksa konfigurasi OAuth.", "error");
+        }
+      });
+
+      emailForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        const email = document.getElementById("email-address").value.trim();
+        const submitButton = document.getElementById("send-email-code");
+        submitButton.disabled = true;
+        setAuthMessage("Mengirim kode verifikasi...");
+        try {
+          const { error } = await supabaseClient.auth.signInWithOtp({
+            email,
+            options: { shouldCreateUser: true }
+          });
+          if (error) throw error;
+          document.getElementById("otp-panel").classList.remove("hidden");
+          setAuthMessage(`Kode verifikasi dikirim ke ${email}. Periksa inbox dan folder spam.`, "success");
+          document.getElementById("email-token").focus();
+        } catch (error) {
+          console.error("Pengiriman kode email gagal.", error);
+          setAuthMessage(error.message || "Kode verifikasi gagal dikirim.", "error");
+        } finally {
+          submitButton.disabled = false;
+        }
+      });
+
+      verifyForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        const email = document.getElementById("email-address").value.trim();
+        const token = document.getElementById("email-token").value.trim();
+        setAuthMessage("Memverifikasi kode...");
+        try {
+          const { data, error } = await supabaseClient.auth.verifyOtp({ email, token, type: "email" });
+          if (error) throw error;
+          if (data.session) await enterDashboard(data.session);
+        } catch (error) {
+          console.error("Verifikasi email gagal.", error);
+          setAuthMessage(error.message || "Kode verifikasi tidak valid atau sudah kedaluwarsa.", "error");
+        }
+      });
+
+      document.getElementById("change-email").addEventListener("click", () => {
+        document.getElementById("otp-panel").classList.add("hidden");
+        document.getElementById("email-token").value = "";
+        setAuthMessage("");
+      });
+      supabaseClient.auth.onAuthStateChange((_event, nextSession) => {
+        currentSession = nextSession;
+        window.setTimeout(() => {
+          if (nextSession) enterDashboard(nextSession);
+          else showAuthView();
+        }, 0);
+      });
+
+      const { data, error } = await supabaseClient.auth.getSession();
+      if (error) {
+        console.error("Sesi akun gagal dimuat.", error);
+        setAuthMessage(error.message || "Sesi akun gagal dimuat.", "error");
+        return;
+      }
+      if (data.session) await enterDashboard(data.session);
+    }
+
+    function renderCatalog() {
+      const moduleList = document.getElementById("module-list");
+      const modules = [...new Set(units.map(unit => unit.module))];
+      const completedCount = units.filter(unit => progress[unit.id]?.completed).length;
+      const percent = Math.round((completedCount / units.length) * 100);
+      const questionCount = units.reduce((sum, unit) => sum + unit.questions.length, 0);
+      document.getElementById("overall-progress-label").textContent = `${completedCount} dari ${units.length} unit selesai`;
+      document.getElementById("course-progress-label").textContent = `${percent}% selesai`;
+      document.getElementById("course-count").textContent = `${units.length} unit · ${questionCount} soal`;
+      document.getElementById("overall-progress-fill").style.width = `${percent}%`;
+      document.getElementById("course-progress-track").setAttribute("aria-valuenow", String(percent));
+      document.getElementById("top-progress-fill").style.width = `${percent}%`;
+      document.getElementById("top-progress-track").setAttribute("aria-valuenow", String(percent));
+      moduleList.innerHTML = modules.map(module => {
+        const moduleUnits = units
+          .filter(unit => unit.module === module)
+          .sort((left, right) => Number(left.type === "Exam") - Number(right.type === "Exam"));
+        return `<section class="module" aria-label="${escapeHtml(module)}">
+          <h3 class="module-title">${escapeHtml(module)}</h3>
+          <div class="unit-list">${moduleUnits.map(unit => {
+            const status = progress[unit.id]?.completed
+              ? `<span class="unit-status done">${progress[unit.id].score}% · ✓</span>`
+              : `<span class="unit-status">Mulai ›</span>`;
+            return `<button class="unit-card" type="button" data-unit="${escapeHtml(unit.id)}">
+              <span class="unit-icon" aria-hidden="true">${iconFor(unit.type)}</span>
+              <span><span class="unit-kind">${escapeHtml(unit.type)}</span><span class="unit-name">${escapeHtml(unit.title)}</span><span class="unit-desc">${escapeHtml(unit.description)} · ${unit.questions.length} soal</span></span>
+              ${status}
+            </button>`;
+          }).join("")}</div>
+        </section>`;
+      }).join("");
+      moduleList.querySelectorAll("[data-unit]").forEach(button => {
+        button.addEventListener("click", () => startUnit(button.dataset.unit));
+      });
+    }
+
+    async function startUnit(id) {
+      activeUnit = units.find(unit => unit.id === id);
+      if (!activeUnit || !currentSession) return;
+      if (saveTimer) window.clearTimeout(saveTimer);
+      questionIndex = 0;
+      correctAnswers = 0;
+      answered = false;
+      unitAnswers = Array(activeUnit.questions.length).fill(null);
+      currentDraft = null;
+      activeAttemptId = activeUnit.type === "Exam" ? crypto.randomUUID() : null;
+      document.getElementById("dashboard-home-content").classList.add("hidden");
+      document.getElementById("course-view").classList.add("hidden");
+      document.getElementById("settings-view").classList.add("hidden");
+      document.getElementById("activity-view").classList.remove("hidden");
+      setActiveAccountNavigation("practice");
+      document.getElementById("activity-view").innerHTML = '<article class="activity-card activity-content">Memuat progres soal...</article>';
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      try {
+        const { data, error } = await supabaseClient
+          .from("unit_progress")
+          .select("question_index,correct_answers,answers,state,completed")
+          .eq("user_id", currentSession.user.id)
+          .eq("unit_id", activeUnit.id)
+          .maybeSingle();
+        if (error) throw error;
+        if (data && !data.completed) {
+          questionIndex = Math.min(data.question_index, activeUnit.questions.length - 1);
+          correctAnswers = data.correct_answers || 0;
+          unitAnswers = Array.isArray(data.answers)
+            ? [...unitAnswers.map((answer, index) => data.answers[index] ?? answer)]
+            : unitAnswers;
+          currentDraft = data.state?.draft ?? null;
+          activeAttemptId = activeUnit.type === "Exam"
+            ? data.state?.attempt_id || activeAttemptId
+            : null;
+          answered = Boolean(unitAnswers[questionIndex]?.answered);
+        }
+        renderQuestion();
+      } catch (error) {
+        console.error("Gagal memuat progres unit.", error);
+        document.getElementById("activity-view").innerHTML = `<section class="result-card">
+          <h2>Progres tidak dapat dimuat</h2>
+          <p class="result-message">${escapeHtml(error.message || "Periksa koneksi dan kebijakan RLS Supabase.")}</p>
+          <button class="button secondary" id="failed-load-back" type="button">Kembali ke dashboard</button>
+        </section>`;
+        document.getElementById("failed-load-back").addEventListener("click", () => returnToCourse(true));
+      }
+    }
+
+    function renderQuestion() {
+      const root = document.getElementById("activity-view");
+      const question = activeUnit.questions[questionIndex];
+      const unitProgress = Math.round((questionIndex / activeUnit.questions.length) * 100);
+      let material = "";
+      if (activeUnit.type === "Lesson" && activeUnit.material && questionIndex === 0) {
+        material = `<div class="material-panel">
+          <h3>Materi singkat</h3>
+          <p>${escapeHtml(activeUnit.material.text)}</p>
+          <pre><code class="python-code">${highlightPython(activeUnit.material.code)}</code></pre>
+        </div>`;
+      }
+
+      const answerUI = question.type === "choice"
+        ? `<div class="choices">${question.options.map((option, index) => `
+            <label class="choice"><input type="radio" name="answer" value="${index}"><span>${escapeHtml(option)}</span></label>
+          `).join("")}</div>`
+        : `<label class="code-editor-label" for="code-answer">Tulis kode Python</label>
+           <div class="code-editor-wrap">
+             <pre class="code-live-preview" aria-hidden="true"><code id="code-live-preview"><span class="editor-placeholder"># Tulis kode Python di sini...</span></code></pre>
+             <textarea class="code-editor" id="code-answer" aria-label="Tulis kode Python" spellcheck="false" autocomplete="off" placeholder="Tulis kode Python di sini..."></textarea>
+           </div>
+           <p class="hint">Jawaban diperiksa berdasarkan struktur kode yang diminta; demo ini tidak menjalankan interpreter Python.</p>`;
+
+      root.innerHTML = `<article class="activity-card">
+        <div class="activity-toolbar">
+          <button class="icon-button" type="button" id="back-to-course" aria-label="Kembali ke kurikulum">‹</button>
+          <div class="activity-progress"><div class="progress-track"><div class="progress-fill" style="width:${unitProgress}%"></div></div></div>
+          <span class="step-label">${questionIndex + 1} / ${activeUnit.questions.length}</span>
+          <span class="save-status" id="save-status" aria-live="polite">Progres akun</span>
+        </div>
+        <div class="activity-content">
+          <span class="activity-type">${escapeHtml(activeUnit.type)} · ${escapeHtml(activeUnit.module)}</span>
+          <h2>${escapeHtml(activeUnit.title)}</h2>
+          <p class="activity-description">${escapeHtml(activeUnit.description)}</p>
+          ${material}
+          <div class="question-count">Soal ${questionIndex + 1}${question.difficulty ? `<span class="difficulty ${question.difficulty}">${question.difficulty}</span>` : ""}</div>
+          <p class="question-prompt" aria-label="${escapeHtml(question.prompt)}"><span id="question-prompt-text" aria-hidden="true"></span><span id="question-prompt-caret" class="typing-caret" aria-hidden="true"></span></p>
+          ${question.code ? `<pre class="question-code"><code class="python-code">${highlightPython(question.code)}</code></pre>` : ""}
+          <form id="answer-form">
+            ${answerUI}
+            <div id="answer-feedback" aria-live="polite"></div>
+            <div class="activity-actions">
+              <button class="button secondary" type="button" id="exit-activity">Keluar</button>
+              <button class="button" type="submit" id="answer-action">Periksa jawaban</button>
+            </div>
+          </form>
+        </div>
+      </article>`;
+
+      document.getElementById("back-to-course").addEventListener("click", () => returnToCourse());
+      document.getElementById("exit-activity").addEventListener("click", () => returnToCourse());
+      document.getElementById("answer-form").addEventListener("submit", handleAnswerSubmission);
+      animateQuestionPrompt(question.prompt);
+      if (question.type === "code") {
+        const editor = document.getElementById("code-answer");
+        editorSfxPlayed = false;
+        if (currentDraft !== null) editor.value = currentDraft;
+        updateCodePreview(editor);
+        editor.addEventListener("input", () => {
+          currentDraft = editor.value;
+          updateCodePreview(editor);
+          scheduleProgressSave();
+          if (!editorSfxPlayed && editor.value.length > 0) {
+            playSfx("type");
+            editorSfxPlayed = true;
+          }
+        });
+        editor.addEventListener("scroll", () => updateCodePreview(editor));
+        editor.addEventListener("keydown", event => {
+          if (event.key === "Tab") {
+            event.preventDefault();
+            const field = event.currentTarget;
+            const start = field.selectionStart;
+            const end = field.selectionEnd;
+            field.setRangeText("    ", start, end, "end");
+            currentDraft = field.value;
+            updateCodePreview(field);
+            scheduleProgressSave();
+          }
+        });
+      } else {
+        document.querySelectorAll('input[name="answer"]').forEach(input => {
+          input.addEventListener("change", () => {
+            currentDraft = input.value;
+            scheduleProgressSave();
+            playSfx("select");
+          });
+        });
+        if (currentDraft !== null) {
+          const savedChoice = document.querySelector(`input[name="answer"][value="${CSS.escape(String(currentDraft))}"]`);
+          if (savedChoice) savedChoice.checked = true;
+        }
+      }
+      const savedAnswer = unitAnswers[questionIndex];
+      if (savedAnswer?.answered) {
+        if (question.type === "choice") {
+          const savedChoice = document.querySelector(`input[name="answer"][value="${CSS.escape(String(savedAnswer.response))}"]`);
+          if (savedChoice) savedChoice.checked = true;
+          document.querySelectorAll('input[name="answer"]').forEach((input, index) => {
+            input.disabled = true;
+            if (index === question.answer) input.closest(".choice").classList.add("correct-choice");
+            if (input.checked && !savedAnswer.correct) input.closest(".choice").classList.add("wrong-choice");
+          });
+        } else {
+          const editor = document.getElementById("code-answer");
+          editor.value = savedAnswer.response;
+          editor.disabled = true;
+          updateCodePreview(editor);
+        }
+        answered = true;
+        document.getElementById("answer-feedback").innerHTML = feedbackMarkup(question, savedAnswer.correct);
+        document.getElementById("answer-action").textContent = questionIndex === activeUnit.questions.length - 1 ? "Lihat nilai" : "Soal berikutnya";
+        setSaveStatus("Progress tersimpan");
+      }
+      playSfx("click");
+    }
+
+    async function handleAnswerSubmission(event) {
+      const form = event.currentTarget;
+      if (form.dataset.busy === "true") return;
+      form.dataset.busy = "true";
+      const button = form.querySelector('button[type="submit"]');
+      if (button) button.disabled = true;
+      try {
+        await submitAnswer(event);
+      } finally {
+        if (form.isConnected) {
+          form.dataset.busy = "false";
+          if (button) button.disabled = false;
+        }
+      }
+    }
+
+    async function submitAnswer(event) {
+      event.preventDefault();
+      if (saveTimer) window.clearTimeout(saveTimer);
+      saveTimer = null;
+      const question = activeUnit.questions[questionIndex];
+      const feedback = document.getElementById("answer-feedback");
+      const action = document.getElementById("answer-action");
+
+      if (answered) {
+        if (questionIndex === activeUnit.questions.length - 1) {
+          await finishUnit();
+          return;
+        }
+        const previousQuestionIndex = questionIndex;
+        questionIndex += 1;
+        answered = false;
+        currentDraft = null;
+        try {
+          await saveUnitProgress();
+        } catch (error) {
+          questionIndex = previousQuestionIndex;
+          answered = true;
+          console.error("Progres soal berikutnya gagal disimpan.", error);
+          setSaveStatus(`Gagal menyimpan: ${error.message || "periksa koneksi"}`, true);
+          return;
+        }
+        renderQuestion();
+        return;
+      }
+
+      let isCorrect = false;
+      let response;
+      if (question.type === "choice") {
+        const selected = new FormData(event.currentTarget).get("answer");
+        if (selected === null) {
+          feedback.innerHTML = '<p class="feedback retry" role="alert">Pilih salah satu jawaban sebelum melanjutkan.</p>';
+          return;
+        }
+        response = String(selected);
+        isCorrect = Number(selected) === question.answer;
+        document.querySelectorAll('input[name="answer"]').forEach((input, index) => {
+          input.disabled = true;
+          const label = input.closest(".choice");
+          if (index === question.answer) label.classList.add("correct-choice");
+          if (input.checked && !isCorrect) label.classList.add("wrong-choice");
+        });
+      } else {
+        const source = document.getElementById("code-answer").value.trim();
+        if (!source) {
+          feedback.innerHTML = '<p class="feedback retry" role="alert">Tulis jawaban kode sebelum melanjutkan.</p>';
+          return;
+        }
+        response = source;
+        isCorrect = question.patterns.every(pattern => pattern.test(source));
+        document.getElementById("code-answer").disabled = true;
+      }
+
+      if (isCorrect) correctAnswers += 1;
+      answered = true;
+      currentDraft = null;
+      unitAnswers[questionIndex] = { answered: true, response, correct: isCorrect };
+      feedback.innerHTML = feedbackMarkup(question, isCorrect);
+      playSfx(isCorrect ? "correct" : "wrong");
+      try {
+        await saveUnitProgress();
+        action.textContent = questionIndex === activeUnit.questions.length - 1 ? "Lihat nilai" : "Soal berikutnya";
+      } catch (error) {
+        console.error("Jawaban sudah diperiksa tetapi progres gagal disimpan.", error);
+        setSaveStatus(`Gagal menyimpan: ${error.message || "coba lagi"}`, true);
+        feedback.insertAdjacentHTML("beforeend", `<p class="feedback retry" role="alert">Jawaban diperiksa, tetapi progres belum tersimpan. Tekan tombol lanjut untuk mencoba menyimpan ulang. ${escapeHtml(error.message || "")}</p>`);
+        action.textContent = "Simpan dan lanjut";
+      }
+    }
+
+    async function finishUnit() {
+      const total = activeUnit.questions.length;
+      const score = Math.round((correctAnswers / total) * 100);
+      const difficultyTotals = { easy: 0, medium: 0, hard: 0 };
+      const difficultyCorrect = { easy: 0, medium: 0, hard: 0 };
+      activeUnit.questions.forEach((question, index) => {
+        if (question.difficulty) {
+          difficultyTotals[question.difficulty] += 1;
+          if (unitAnswers[index]?.correct) difficultyCorrect[question.difficulty] += 1;
+        }
+      });
+      try {
+        if (activeUnit.type === "Exam") {
+          const { error } = await supabaseClient.rpc("complete_exam", {
+            p_attempt_id: activeAttemptId,
+            p_unit_id: activeUnit.id,
+            p_module_id: activeUnit.module,
+            p_correct_answers: correctAnswers,
+            p_easy_correct: difficultyCorrect.easy,
+            p_medium_correct: difficultyCorrect.medium,
+            p_hard_correct: difficultyCorrect.hard,
+            p_state: unitAnswers
+          });
+          if (error) throw error;
+          progress[activeUnit.id] = {
+            completed: true, score, correct: correctAnswers, total,
+            questionIndex, answers: unitAnswers, activityType: "exam"
+          };
+        } else {
+          await saveUnitProgress(true, score);
+        }
+      } catch (error) {
+        console.error("Nilai unit gagal disimpan.", error);
+        setSaveStatus(`Nilai belum tersimpan: ${error.message || "periksa koneksi"}`, true);
+        const feedback = document.getElementById("answer-feedback");
+        if (feedback) feedback.insertAdjacentHTML("beforeend", `<p class="feedback retry" role="alert">Tidak dapat menyimpan hasil. Tekan “Lihat nilai” lagi untuk mencoba kembali. ${escapeHtml(error.message || "")}</p>`);
+        return;
+      }
+
+      try {
+        await loadDashboardData();
+      } catch (error) {
+        console.error("Skor tersimpan tetapi dashboard gagal diperbarui.", error);
+        document.getElementById("dashboard-error").textContent = `Nilai tersimpan, tetapi dashboard gagal diperbarui: ${error.message || "coba muat ulang"}.`;
+      }
+      const root = document.getElementById("activity-view");
+      const examBreakdown = activeUnit.type === "Exam"
+        ? `<div class="exam-breakdown">
+            <span><b class="difficulty easy">Easy</b> ${difficultyCorrect.easy}/${difficultyTotals.easy}</span>
+            <span><b class="difficulty medium">Medium</b> ${difficultyCorrect.medium}/${difficultyTotals.medium}</span>
+            <span><b class="difficulty hard">Hard</b> ${difficultyCorrect.hard}/${difficultyTotals.hard}</span>
+          </div>`
+        : "";
+      root.innerHTML = `<section class="result-card" aria-labelledby="result-title">
+        <div class="result-icon" aria-hidden="true">${score >= 70 ? "✓" : "↻"}</div>
+        <span class="activity-type">${escapeHtml(activeUnit.type)} selesai</span>
+        <h2 id="result-title">${escapeHtml(activeUnit.title)}</h2>
+        <p class="result-score">${score}%</p>
+        <p class="result-detail">${correctAnswers} dari ${total} soal benar</p>
+        ${examBreakdown}
+        <p class="result-message">${score >= 70 ? "Bagus! Nilai dan progres unit ini sudah tersimpan." : "Unit selesai dan nilaimu tersimpan. Coba ulangi untuk meningkatkan nilai."}</p>
+        <div class="result-actions">
+          <button class="button" type="button" id="retry-unit">Coba lagi</button>
+          <button class="button secondary" type="button" id="result-to-course">Kembali ke kurikulum</button>
+        </div>
+      </section>`;
+      document.getElementById("retry-unit").addEventListener("click", () => startUnit(activeUnit.id));
+      document.getElementById("result-to-course").addEventListener("click", () => returnToCourse());
+      playSfx(score >= 70 ? "correct" : "wrong");
+    }
+
+    async function returnToCourse(skipSave = false) {
+      if (saveTimer) window.clearTimeout(saveTimer);
+      if (!skipSave && activeUnit && !progress[activeUnit.id]?.completed) {
+        try {
+          await saveUnitProgress();
+        } catch (error) {
+          console.error("Progres gagal disimpan saat keluar dari unit.", error);
+          setSaveStatus(`Progres belum tersimpan: ${error.message || "periksa koneksi"}`, true);
+          return;
+        }
+      }
+      document.getElementById("activity-view").classList.add("hidden");
+      document.getElementById("dashboard-home-content").classList.remove("hidden");
+      document.getElementById("settings-view").classList.add("hidden");
+      document.getElementById("course-view").classList.remove("hidden");
+      setActiveAccountNavigation("home");
+      renderCatalog();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    units.forEach((unit, index) => {
+      unit.id = `unit-${index + 1}`;
+    });
+    document.getElementById("sfx-toggle").addEventListener("click", event => {
+      soundEnabled = !soundEnabled;
+      const button = event.currentTarget;
+      button.setAttribute("aria-pressed", String(soundEnabled));
+      button.setAttribute("aria-label", soundEnabled ? "Nonaktifkan efek suara" : "Aktifkan efek suara");
+      button.textContent = soundEnabled ? "SFX: Aktif" : "SFX: Nonaktif";
+      if (soundEnabled) playSfx("click");
+    });
+    initializeAccountInterface();
+    initializeSupabase().catch(error => {
+      console.error("Inisialisasi Supabase gagal.", error);
+      setAuthMessage(`Supabase gagal diinisialisasi: ${error.message || "periksa config.js dan koneksi jaringan"}`, "error");
+      document.getElementById("auth-config-warning").classList.remove("hidden");
+    });
+  </script>
+</body>
+</html>
