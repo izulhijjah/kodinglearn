@@ -33,27 +33,27 @@ Jenis soal mencakup pilihan ganda dan menulis kode Python. Setiap jawaban mendap
 
 ## Akun, progres, dan ranking
 
-Autentikasi dan penyimpanan menggunakan Supabase:
+Autentikasi dan penyimpanan menggunakan Firebase Authentication, Cloud Firestore, dan Firebase Storage:
 
-- Masuk dengan Google OAuth atau kode OTP melalui email.
+- Masuk dengan Google atau tautan masuk sekali pakai yang dikirim melalui email. Tautan email harus dibuka pada browser yang sama.
 - Progres, jawaban, dan draft disimpan per akun; unit yang belum selesai dapat dilanjutkan.
 - Nilai exam disimpan sebagai attempt. Ranking menjumlahkan jawaban benar dari unit reguler yang selesai dan seluruh attempt exam; jumlah exam menjadi pemecah seri.
-- Ranking menampilkan semua akun Supabase Auth yang terverifikasi melalui provider Google/email, dengan penanda emas, perak, perunggu, atau default; filter nama dan kelas tersedia. Profil ranking terhubung ke `auth.users`, bukan data dummy/seed, dan label provider ditampilkan pada setiap akun. Informasi publiknya mencakup foto, nama, level, kelas, skor, dan preview deskripsi Markdown.
+- Ranking menampilkan akun Firebase yang emailnya terverifikasi, dengan penanda emas, perak, perunggu, atau default; filter nama dan kelas tersedia. Profil publik berisi foto, nama, level, kelas, skor, dan preview deskripsi Markdown; alamat email tidak disimpan di profil publik.
 - Pengaturan akun mendukung foto PNG/JPG/WebP hingga 2 MB, nama, kelas 7A–7K/8A–8K/9A–9K, deskripsi Markdown, logout, dan penghapusan akun CodingLearn beserta progres/nilai.
 - Ranking diperbarui dengan polling setiap 20 detik. Preview Markdown mendukung heading, daftar, bold, italic, inline code, dan tautan HTTP(S).
-- Skema memberi batas baca/tulis data akun menggunakan Row Level Security (RLS).
+- [Firestore Rules](./firebase/firestore.rules) membatasi profil dan progres ke akun pemilik, serta hanya membuka profil ranking untuk pengguna terverifikasi. [Storage Rules](./firebase/storage.rules) membatasi foto ke pemilik akun.
 
-> **Batas keamanan demo:** penilaian reguler dan exam masih dilakukan di browser. Pengguna yang mengubah request dapat memalsukan skor; ranking ini belum anti-cheat dan tidak cocok untuk sertifikasi atau hadiah. Skor tepercaya membutuhkan grading di server (misalnya Supabase Edge Function) dengan answer key yang tidak dikirim ke browser.
+> **Batas keamanan demo:** penilaian reguler dan exam masih dilakukan di browser. Pengguna dapat mengubah skor miliknya sendiri; ranking belum anti-cheat dan tidak cocok untuk sertifikasi atau hadiah. Skor tepercaya membutuhkan grading server-side dengan answer key yang tidak dikirim ke browser.
 
 ## Menjalankan dan mengonfigurasi
 
-1. Buat project Supabase, lalu jalankan [`supabase/schema.sql`](./supabase/schema.sql) di SQL Editor. Skema menyiapkan bucket publik `avatars`, kebijakan unggah/hapus foto per akun, kolom profil, leaderboard lengkap, dan RPC penghapusan akun.
-2. Aktifkan provider Google dan email di **Authentication → Providers**. Untuk email OTP, atur template email agar mengirim token, misalnya `{{ .Token }}`; sesuaikan SMTP bila ingin mengirim melalui Gmail/provider sendiri. Rahasia Google OAuth tetap disimpan di Supabase, bukan di JavaScript browser.
-3. Tambahkan alamat callback lengkap `https://izulhijjah.github.io/kodinglearn/` ke **Authentication → URL Configuration → Redirect URLs** di Supabase. Set **Site URL** ke alamat tersebut. Untuk Google OAuth, tambahkan callback URI Supabase yang ditampilkan di pengaturan provider ke **Authorized redirect URIs** di Google Cloud Console.
-4. Untuk uji lokal, salin `config.example.js` menjadi `config.js`, kemudian isi URL project dan publishable/anon key. Jalankan server lokal, misalnya `python -m http.server 8000`, lalu buka halaman melalui `http://localhost:8000/` (jangan gunakan `file://` untuk OAuth). `config.js` diabaikan Git; jangan commit file tersebut. Publishable/anon key boleh digunakan di browser jika RLS Supabase dikonfigurasi dengan benar.
-5. Di **Settings → Pages → Build and deployment**, pilih **GitHub Actions** sebagai source (jangan pilih branch/Jekyll). Build Jekyll otomatis dari branch dapat menimpa artifact dan tidak menyertakan `config.js` yang dibuat saat workflow deploy. Tambahkan repository Actions secrets `SUPABASE_URL` dan `SUPABASE_ANON_KEY` di repo `kodinglearn`, lalu jalankan ulang workflow [deploy-pages.yml](./.github/workflows/deploy-pages.yml). Jika secret belum tersedia, halaman tetap diterbitkan tetapi fitur akun dinonaktifkan dengan pesan konfigurasi.
+1. Buat project Firebase, aktifkan **Authentication** dengan provider Google dan **Email link**, buat database **Cloud Firestore**, lalu aktifkan **Firebase Storage**.
+2. Tambahkan `izulhijjah.github.io` ke daftar **Authorized domains** Firebase Authentication. Untuk link email, pastikan alamat `https://izulhijjah.github.io/kodinglearn/` diizinkan sebagai URL lanjutan. Google OAuth dikonfigurasi melalui provider Google di Firebase Console.
+3. Deploy aturan keamanan dari root repository dengan Firebase CLI: jalankan `firebase use --add` untuk memilih project, lalu `firebase deploy --only firestore:rules,storage`. Konfigurasi path aturan berada di [`firebase.json`](./firebase.json).
+4. Untuk uji lokal, salin [`firebase-config.example.js`](./firebase-config.example.js) menjadi `firebase-config.js` dan isi konfigurasi aplikasi web dari Firebase Console. Jalankan `python -m http.server 8000`, lalu buka `http://localhost:8000/`; jangan gunakan `file://` untuk login. `firebase-config.js` diabaikan Git.
+5. Di **Settings → Pages → Build and deployment**, pilih **GitHub Actions** sebagai source, bukan branch/Jekyll. Jekyll otomatis dari branch dapat menimpa artifact dan menghilangkan konfigurasi yang dihasilkan workflow. Tambahkan enam **repository variables** berikut di repo `kodinglearn`: `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN`, `FIREBASE_PROJECT_ID`, `FIREBASE_STORAGE_BUCKET`, `FIREBASE_MESSAGING_SENDER_ID`, dan `FIREBASE_APP_ID`. Variabel konfigurasi web Firebase memang publik; lindungi data dengan Rules di atas, lalu jalankan ulang [deploy-pages.yml](./.github/workflows/deploy-pages.yml).
 
-Login dan penyimpanan akun memerlukan konfigurasi project Supabase yang valid; halaman tidak menyediakan penyimpanan akun lokal sebagai pengganti backend.
+Data akun dan progres lama di Supabase tidak otomatis dipindahkan. Pengguna perlu masuk/mendaftar lagi melalui Firebase.
 
 ## Fitur antarmuka
 

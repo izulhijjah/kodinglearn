@@ -396,7 +396,6 @@
     .auth-message { min-height: 22px; margin-top: 14px; color: #526679; font-size: 13px; }
     .auth-message.error { color: #b42318; }
     .auth-message.success { color: #288442; }
-    .otp-panel { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
     .dashboard-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
     .live-indicator { display: inline-flex; align-items: center; gap: 7px; color: #288442; font-size: 12px; font-weight: 700; }
     .live-indicator::before { width: 8px; height: 8px; border-radius: 50%; background: #3dbb55; box-shadow: 0 0 0 3px #e7f7ea; content: ""; animation: live-pulse 1.7s ease-in-out infinite; }
@@ -635,7 +634,7 @@
     <section id="auth-view" class="auth-card" aria-labelledby="auth-heading">
       <span class="eyebrow">Akun CodingLearn</span>
       <h1 id="auth-heading">Masuk untuk mulai belajar</h1>
-      <p>Masuk menggunakan Google atau kode verifikasi yang dikirim ke email. Progres dan nilai tersimpan pada akunmu.</p>
+      <p>Masuk dengan Google atau tautan verifikasi email. Progres dan nilai tersimpan di akun cloud Firebase.</p>
       <div class="auth-grid">
         <section class="auth-option" aria-labelledby="google-heading">
           <h2 id="google-heading">Google SSO</h2>
@@ -644,24 +643,17 @@
         </section>
         <section class="auth-option" aria-labelledby="email-heading">
           <h2 id="email-heading">Email</h2>
-          <p>Kami akan mengirim kode sekali pakai ke emailmu.</p>
+          <p>Kami akan mengirim tautan masuk sekali pakai ke emailmu.</p>
           <form class="auth-form" id="email-request-form">
             <label for="email-address">Alamat email</label>
             <input id="email-address" name="email" type="email" autocomplete="email" required placeholder="nama@gmail.com">
-            <button class="button" id="send-email-code" type="submit">Kirim kode verifikasi</button>
+            <button class="button" id="send-email-link" type="submit">Kirim tautan masuk</button>
           </form>
         </section>
       </div>
-      <div class="otp-panel hidden" id="otp-panel">
-        <form class="auth-form" id="email-verify-form">
-          <label for="email-token">Kode verifikasi</label>
-          <input id="email-token" name="token" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required placeholder="Masukkan kode dari email">
-          <button class="button" type="submit">Verifikasi dan masuk</button>
-          <button class="button secondary" id="change-email" type="button">Gunakan email lain</button>
-        </form>
-      </div>
+      <p class="disclaimer hidden" id="email-link-notice" role="status">Buka tautan dari email pada browser yang sama untuk masuk.</p>
       <p class="auth-message" id="auth-message" role="status" aria-live="polite"></p>
-      <p class="disclaimer hidden" id="auth-config-warning" role="alert">Login belum tersedia karena konfigurasi Supabase belum dimuat.</p>
+      <p class="disclaimer hidden" id="auth-config-warning" role="alert">Login belum tersedia karena konfigurasi Firebase belum dimuat.</p>
     </section>
 
     <div id="dashboard-view" class="hidden">
@@ -697,7 +689,7 @@
             <div><h2 id="leaderboard-heading">Score ranking</h2><p class="dashboard-subtle">Total jawaban benar; seri dipecahkan jumlah exam.</p></div>
             <span class="live-indicator">LIVE</span>
           </div>
-          <p class="dashboard-subtle">Akun berasal dari Google/email terverifikasi di Supabase; tidak ada akun ranking contoh.</p>
+          <p class="dashboard-subtle">Akun berasal dari Google/email terverifikasi di Firebase; tidak ada akun ranking contoh.</p>
           <p class="dashboard-subtle">Skor demo dinilai di browser dan belum anti-cheat.</p>
           <div class="ranking-filters" aria-label="Filter ranking">
             <label for="ranking-name-filter">Cari nama<input id="ranking-name-filter" type="search" autocomplete="off" placeholder="Ketik nama akun"></label>
@@ -798,8 +790,11 @@
     <footer class="footer">Sumber kursus: <a href="https://www.sololearn.com/en/learn/courses/python-introduction" target="_blank" rel="noopener noreferrer">Sololearn — Introduction to Python</a></footer>
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.6.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.6.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.6.0/firebase-storage-compat.js"></script>
+  <script src="firebase-config.js"></script>
   <script>
     const units = [
       {
@@ -1093,7 +1088,9 @@
       });
     });
 
-    let supabaseClient = null;
+    let firebaseAuth = null;
+    let firebaseDb = null;
+    let firebaseStorage = null;
     let currentSession = null;
     let dashboardUserId = null;
     let progress = {};
@@ -1113,6 +1110,8 @@
     let pendingAvatarPaths = [];
     const schoolClasses = ["7A","7B","7C","7D","7E","7F","7G","7H","7I","7J","7K","8A","8B","8C","8D","8E","8F","8G","8H","8I","8J","8K","9A","9B","9C","9D","9E","9F","9G","9H","9I","9J","9K"];
     let soundEnabled = true;
+    const emailLinkStorageKey = "codinglearn.firebase.email";
+    const pendingDeleteStorageKey = "codinglearn.firebase.pending-delete";
     let audioContext = null;
     let editorSfxPlayed = false;
 
@@ -1219,8 +1218,9 @@
         attemptId: activeAttemptId,
         activityType: activeUnit.type.toLowerCase()
       };
-      const request = progressSaveQueue.catch(() => {}).then(() => supabaseClient.from("unit_progress").upsert({
-        user_id: currentSession.user.id,
+      const userId = currentSession.user.id;
+      const request = progressSaveQueue.catch(() => {}).then(() => firebaseDb
+        .collection("users").doc(userId).collection("progress").doc(activeUnit.id).set({
         unit_id: activeUnit.id,
         module_id: activeUnit.module,
         activity_type: activeUnit.type.toLowerCase(),
@@ -1232,10 +1232,9 @@
         completed,
         score: completed ? score : null,
         updated_at: new Date().toISOString()
-      }, { onConflict: "user_id,unit_id" }));
+      }, { merge: true }));
       progressSaveQueue = request.then(() => undefined, () => undefined);
-      const { error } = await request;
-      if (error) throw error;
+      await request;
       progress[activeUnit.id] = {
         completed,
         score: score ?? 0,
@@ -1247,6 +1246,7 @@
         attemptId: savedState.attemptId,
         activityType: savedState.activityType
       };
+      if (completed) await updateUserLeaderboardStats(userId);
       setSaveStatus("Progres tersimpan");
     }
 
@@ -1571,8 +1571,7 @@
       document.getElementById("account-controls").classList.add("hidden");
       document.getElementById("dashboard-view").classList.add("hidden");
       document.getElementById("auth-view").classList.remove("hidden");
-      document.getElementById("email-verify-form").reset();
-      document.getElementById("otp-panel").classList.add("hidden");
+      document.getElementById("email-link-notice").classList.add("hidden");
       document.getElementById("activity-view").classList.add("hidden");
     }
 
@@ -1616,18 +1615,53 @@
       );
     }
 
+    function userDocument(userId) {
+      return firebaseDb.collection("users").doc(userId);
+    }
+
+    async function updateUserLeaderboardStats(userId) {
+      const [progressSnapshot, attemptsSnapshot] = await Promise.all([
+        userDocument(userId).collection("progress").get(),
+        userDocument(userId).collection("examAttempts").get()
+      ]);
+      const progressRows = progressSnapshot.docs.map(document => document.data());
+      const examRows = attemptsSnapshot.docs.map(document => document.data());
+      const completedRows = progressRows.filter(row => row.completed && row.activity_type !== "exam");
+      const totalCorrect = completedRows.reduce((sum, row) => sum + Number(row.correct_answers || 0), 0)
+        + examRows.reduce((sum, row) => sum + Number(row.correct_answers || 0), 0);
+      await userDocument(userId).set({
+        total_correct: totalCorrect,
+        exams_completed: examRows.length,
+        activities_completed: completedRows.length,
+        updated_at: new Date().toISOString()
+      }, { merge: true });
+    }
+
     async function refreshLeaderboard() {
-      if (!supabaseClient || !currentSession || leaderboardBusy) return;
+      if (!firebaseDb || !currentSession || leaderboardBusy) return;
       leaderboardBusy = true;
       try {
-        const { data, error } = await supabaseClient.rpc("get_leaderboard");
-        if (error) throw error;
-        leaderboardRows = data || [];
+        const snapshot = await firebaseDb.collection("users").get();
+        const rows = snapshot.docs
+          .map(document => ({ ...document.data(), user_id: document.id }))
+          .filter(row => row.email_verified === true && ["google", "email"].includes(row.provider))
+          .sort((left, right) =>
+            Number(right.total_correct || 0) - Number(left.total_correct || 0)
+            || Number(right.exams_completed || 0) - Number(left.exams_completed || 0)
+            || String(left.display_name || "").localeCompare(String(right.display_name || ""), "id")
+            || left.user_id.localeCompare(right.user_id)
+          );
+        leaderboardRows = rows.map((row, index) => ({
+          ...row,
+          rank_position: index + 1,
+          level: `Level ${(row.class_name || "7A").slice(0, 1)}`,
+          is_current_user: row.user_id === currentSession.user.id
+        }));
         renderLeaderboard(leaderboardRows);
         document.getElementById("leaderboard-updated").textContent = `Diperbarui ${new Date().toLocaleTimeString()}. Refresh otomatis tiap 20 detik.`;
       } catch (error) {
         console.error("Gagal memuat score ranking.", error);
-        document.getElementById("leaderboard-list").innerHTML = `<p class="ranking-empty">Ranking belum tersedia: ${escapeHtml(error.message || "periksa konfigurasi database")}.</p>`;
+        document.getElementById("leaderboard-list").innerHTML = `<p class="ranking-empty">Ranking belum tersedia: ${escapeHtml(error.message || "periksa konfigurasi Firebase")}.</p>`;
       } finally {
         leaderboardBusy = false;
       }
@@ -1638,31 +1672,34 @@
       const user = currentSession.user;
       const metadata = user.user_metadata || {};
       const suggestedName = metadata.full_name || metadata.name || user.email?.split("@")[0] || "Learner";
-      const { error: profileError } = await supabaseClient.from("profiles").upsert({
-        user_id: user.id,
-        display_name: String(suggestedName).slice(0, 40),
-        avatar_url: metadata.avatar_url || null,
-        class_name: "7A",
-        description: ""
-      }, { onConflict: "user_id", ignoreDuplicates: true });
-      if (profileError) throw profileError;
+      const profileRef = userDocument(user.id);
+      const existingProfile = await profileRef.get();
+      if (!existingProfile.exists) {
+        await profileRef.set({
+          display_name: String(suggestedName).slice(0, 40),
+          avatar_url: metadata.avatar_url || null,
+          class_name: "7A",
+          description: "",
+          provider: user.app_metadata.provider,
+          email_verified: Boolean(user.email_confirmed_at),
+          total_correct: 0,
+          exams_completed: 0,
+          activities_completed: 0,
+          updated_at: new Date().toISOString()
+        });
+      }
 
-      const [progressResult, examResult, profileResult] = await Promise.all([
-        supabaseClient.from("unit_progress").select("unit_id,module_id,activity_type,question_index,correct_answers,total_questions,answers,state,completed,score,updated_at").eq("user_id", user.id),
-        supabaseClient.from("exam_attempts").select("correct_answers,score,completed_at").eq("user_id", user.id),
-        supabaseClient.from("profiles").select("display_name,avatar_url,class_name,description").eq("user_id", user.id).maybeSingle()
+      const [progressSnapshot, attemptsSnapshot, profileSnapshot] = await Promise.all([
+        profileRef.collection("progress").get(),
+        profileRef.collection("examAttempts").get(),
+        profileRef.get()
       ]);
-      if (progressResult.error) throw progressResult.error;
-      if (examResult.error) throw examResult.error;
-      if (profileResult.error) throw profileResult.error;
-      updateProfilePresentation(profileResult.data || {
-        display_name: String(suggestedName).slice(0, 40),
-        avatar_url: metadata.avatar_url || null,
-        class_name: "7A",
-        description: ""
-      });
+      const progressRows = progressSnapshot.docs.map(document => document.data());
+      const examRows = attemptsSnapshot.docs.map(document => document.data());
+      const profileData = profileSnapshot.data();
+      updateProfilePresentation(profileData);
 
-      progress = Object.fromEntries((progressResult.data || []).map(row => [row.unit_id, {
+      progress = Object.fromEntries(progressRows.map(row => [row.unit_id, {
         completed: row.completed,
         score: row.score || 0,
         correct: row.correct_answers,
@@ -1673,16 +1710,15 @@
         attemptId: row.state?.attempt_id ?? null,
         activityType: row.activity_type
       }]));
-      const rows = progressResult.data || [];
-      const completedCount = rows.filter(row => row.completed).length;
-      const completedActivityPoints = rows
+      const completedCount = progressRows.filter(row => row.completed).length;
+      const completedActivityPoints = progressRows
         .filter(row => row.completed && row.activity_type !== "exam")
         .reduce((sum, row) => sum + row.correct_answers, 0);
-      const examPoints = (examResult.data || []).reduce((sum, row) => sum + row.correct_answers, 0);
+      const examPoints = examRows.reduce((sum, row) => sum + row.correct_answers, 0);
       document.getElementById("dashboard-welcome").textContent = `Masuk sebagai ${currentProfile.display_name}.`;
       document.getElementById("stat-completed").textContent = `${completedCount} / ${units.length}`;
       document.getElementById("stat-points").textContent = String(completedActivityPoints + examPoints);
-      document.getElementById("stat-exams").textContent = String((examResult.data || []).length);
+      document.getElementById("stat-exams").textContent = String(examRows.length);
       renderCatalog();
       await refreshLeaderboard();
     }
@@ -1706,7 +1742,7 @@
         await loadDashboardData();
       } catch (error) {
         console.error("Gagal memuat data dashboard.", error);
-        document.getElementById("dashboard-error").textContent = `Data dashboard gagal dimuat: ${error.message || "periksa konfigurasi Supabase dan jalankan schema.sql"}.`;
+        document.getElementById("dashboard-error").textContent = `Data dashboard gagal dimuat: ${error.message || "periksa konfigurasi dan rules Firebase"}.`;
       }
       if (leaderboardTimer) window.clearInterval(leaderboardTimer);
       leaderboardTimer = window.setInterval(() => {
@@ -1747,9 +1783,8 @@
       if (!source) return null;
       try {
         const avatarUrl = new URL(source);
-        const projectOrigin = new URL(window.CODINGLEARN_CONFIG.supabaseUrl).origin;
-        const prefix = "/storage/v1/object/public/avatars/";
-        if (avatarUrl.origin !== projectOrigin || !avatarUrl.pathname.startsWith(prefix)) return null;
+        const prefix = `/v0/b/${window.CODINGLEARN_FIREBASE_CONFIG.storageBucket}/o/`;
+        if (avatarUrl.origin !== "https://firebasestorage.googleapis.com" || !avatarUrl.pathname.startsWith(prefix)) return null;
         const path = decodeURIComponent(avatarUrl.pathname.slice(prefix.length));
         return path.startsWith(`${userId}/`) ? path : null;
       } catch {
@@ -1760,8 +1795,13 @@
     async function removeAvatarObjects(paths) {
       const uniquePaths = [...new Set(paths.filter(Boolean))];
       if (!uniquePaths.length) return;
-      const { error } = await supabaseClient.storage.from("avatars").remove(uniquePaths);
-      if (error) throw error;
+      await Promise.all(uniquePaths.map(async path => {
+        try {
+          await firebaseStorage.ref(path).delete();
+        } catch (error) {
+          if (error.code !== "storage/object-not-found") throw error;
+        }
+      }));
     }
 
     async function saveProfileSettings(event) {
@@ -1777,14 +1817,13 @@
       const oldAvatarPath = avatarStoragePath(currentProfile?.avatar_url, currentSession.user.id);
       const newAvatarPath = avatarStoragePath(avatarUrl, currentSession.user.id);
       try {
-        const { error } = await supabaseClient.from("profiles").update({
+        await userDocument(currentSession.user.id).update({
           display_name: displayName,
           class_name: className,
           description,
           avatar_url: avatarUrl,
           updated_at: new Date().toISOString()
-        }).eq("user_id", currentSession.user.id);
-        if (error) throw error;
+        });
         const savedProfile = {
           ...currentProfile,
           display_name: displayName,
@@ -1807,7 +1846,7 @@
         await refreshLeaderboard();
       } catch (error) {
         console.error("Penyimpanan profil gagal.", error);
-        setProfileSettingsMessage(`Profil gagal disimpan: ${error.message || "periksa koneksi dan schema Supabase"}`, "error");
+        setProfileSettingsMessage(`Profil gagal disimpan: ${error.message || "periksa koneksi dan Firestore Rules"}`, "error");
       } finally {
         button.disabled = false;
       }
@@ -1827,14 +1866,9 @@
       setProfileSettingsMessage("Mengunggah foto...");
       const path = `${currentSession.user.id}/avatar.${extensions[file.type]}`;
       try {
-        const { error } = await supabaseClient.storage.from("avatars").upload(path, file, {
-          cacheControl: "3600",
-          contentType: file.type,
-          upsert: true
-        });
-        if (error) throw error;
-        const { data } = supabaseClient.storage.from("avatars").getPublicUrl(path);
-        const avatarUrl = `${data.publicUrl}?v=${Date.now()}`;
+        const avatarRef = firebaseStorage.ref(path);
+        await avatarRef.put(file, { cacheControl: "public,max-age=3600", contentType: file.type });
+        const avatarUrl = await avatarRef.getDownloadURL();
         document.getElementById("profile-avatar-url").value = avatarUrl;
         pendingAvatarPaths.push(path);
         renderAvatar(document.getElementById("settings-avatar"), avatarUrl, document.getElementById("profile-name").value);
@@ -1856,8 +1890,8 @@
           await saveUnitProgress();
         }
         await progressSaveQueue;
-        const { error } = await supabaseClient.auth.signOut();
-        if (error) throw error;
+        setAuthMessage("");
+        await firebaseAuth.signOut();
       } catch (error) {
         console.error("Keluar dari akun gagal.", error);
         document.getElementById("dashboard-error").textContent = `Gagal keluar atau menyimpan progres: ${error.message}`;
@@ -1865,30 +1899,56 @@
       }
     }
 
+    async function deleteUserCollection(userId, collectionName) {
+      const collection = userDocument(userId).collection(collectionName);
+      while (true) {
+        const snapshot = await collection.limit(400).get();
+        if (snapshot.empty) return;
+        const batch = firebaseDb.batch();
+        snapshot.docs.forEach(document => batch.delete(document.ref));
+        await batch.commit();
+        if (snapshot.size < 400) return;
+      }
+    }
+
+    async function deleteFirebaseAccountData(user) {
+      const avatarFiles = await firebaseStorage.ref(user.uid).listAll();
+      await Promise.all(avatarFiles.items.map(file => file.delete()));
+      await deleteUserCollection(user.uid, "progress");
+      await deleteUserCollection(user.uid, "examAttempts");
+      await userDocument(user.uid).delete();
+      await user.delete();
+      localStorage.removeItem(emailLinkStorageKey);
+      localStorage.removeItem(pendingDeleteStorageKey);
+    }
+
     async function deleteAccount() {
       if (!currentSession || !window.confirm("Hapus akun CodingLearn beserta seluruh progres dan nilai? Tindakan ini tidak dapat dibatalkan.")) return;
       const button = document.getElementById("delete-account");
       button.disabled = true;
-      setProfileSettingsMessage("Menghapus foto dan data akun...");
+      const user = firebaseAuth.currentUser;
       try {
-        const userId = currentSession.user.id;
-        let offset = 0;
-        while (true) {
-          const { data, error } = await supabaseClient.storage.from("avatars").list(userId, { limit: 100, offset });
-          if (error) throw error;
-          const files = data || [];
-          await removeAvatarObjects(files.map(file => `${userId}/${file.name}`));
-          if (files.length < 100) break;
-          offset += files.length;
+        if (!user) throw new Error("Sesi Firebase tidak tersedia.");
+        const isGoogle = user.providerData.some(provider => provider.providerId === "google.com");
+        if (isGoogle) {
+          await user.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider());
+          await deleteFirebaseAccountData(user);
+          setAuthMessage("Akun CodingLearn dan seluruh datanya berhasil dihapus.", "success");
+          return;
         }
-        const { error } = await supabaseClient.rpc("delete_my_account");
-        if (error) throw error;
-        const { error: signOutError } = await supabaseClient.auth.signOut({ scope: "local" });
-        if (signOutError) throw signOutError;
-        showAuthView();
-        setAuthMessage("Akun CodingLearn dan progresnya berhasil dihapus.", "success");
+
+        const pendingDelete = { userId: user.uid, email: user.email, createdAt: Date.now() };
+        localStorage.setItem(emailLinkStorageKey, user.email);
+        localStorage.setItem(pendingDeleteStorageKey, JSON.stringify(pendingDelete));
+        await firebaseAuth.sendSignInLinkToEmail(user.email, {
+          url: getAuthRedirectUrl(),
+          handleCodeInApp: true
+        });
+        setProfileSettingsMessage("Tautan konfirmasi dikirim. Buka dari browser yang sama untuk menyelesaikan penghapusan akun.", "success");
       } catch (error) {
         console.error("Penghapusan akun gagal.", error);
+        localStorage.removeItem(pendingDeleteStorageKey);
+        localStorage.removeItem(emailLinkStorageKey);
         setProfileSettingsMessage(`Akun belum dihapus: ${error.message || "coba lagi"}`, "error");
       } finally {
         button.disabled = false;
@@ -1923,105 +1983,155 @@
       document.getElementById("delete-account").addEventListener("click", deleteAccount);
     }
 
-    async function initializeSupabase() {
-      const config = window.CODINGLEARN_CONFIG;
+    function getAuthRedirectUrl() {
+      return new URL(window.location.pathname, window.location.origin).href;
+    }
+
+    function normalizeFirebaseSession(user) {
+      const isGoogle = user.providerData.some(provider => provider.providerId === "google.com");
+      const displayName = user.displayName || "";
+      return {
+        user: {
+          id: user.uid,
+          email: user.email,
+          user_metadata: {
+            full_name: displayName,
+            name: displayName,
+            avatar_url: user.photoURL || null
+          },
+          app_metadata: { provider: isGoogle ? "google" : "email" },
+          email_confirmed_at: user.emailVerified ? user.metadata.creationTime || new Date().toISOString() : null
+        }
+      };
+    }
+
+    async function handleFirebaseEmailLink(user) {
+      if (!firebaseAuth.isSignInWithEmailLink(window.location.href)) return;
+      const pendingRaw = localStorage.getItem(pendingDeleteStorageKey);
+      let pendingDelete = null;
+      if (pendingRaw) {
+        try {
+          pendingDelete = JSON.parse(pendingRaw);
+        } catch (error) {
+          console.error("Data konfirmasi penghapusan akun tidak valid.", error);
+          localStorage.removeItem(pendingDeleteStorageKey);
+        }
+      }
+      const email = localStorage.getItem(emailLinkStorageKey)
+        || document.getElementById("email-address").value.trim()
+        || window.prompt("Masukkan alamat email yang menerima tautan masuk.");
+      if (!email) {
+        setAuthMessage("Masukkan email yang menerima tautan untuk melanjutkan.", "error");
+        return;
+      }
+
+      if (pendingDelete) {
+        if (Date.now() - Number(pendingDelete.createdAt) > 15 * 60 * 1000) {
+          localStorage.removeItem(pendingDeleteStorageKey);
+          throw new Error("Tautan konfirmasi penghapusan kedaluwarsa. Mulai kembali dari Pengaturan akun.");
+        }
+        if (!user || user.uid !== pendingDelete.userId || user.email !== email) {
+          throw new Error("Buka tautan penghapusan di browser yang sama dan pastikan akun yang sama masih masuk.");
+        }
+        const credential = firebase.auth.EmailAuthProvider.credentialWithLink(email, window.location.href);
+        await user.reauthenticateWithCredential(credential);
+        window.history.replaceState({}, document.title, getAuthRedirectUrl());
+        await deleteFirebaseAccountData(user);
+        window.setTimeout(() => setAuthMessage("Akun CodingLearn dan seluruh datanya berhasil dihapus.", "success"), 0);
+        return;
+      }
+
+      await firebaseAuth.signInWithEmailLink(email, window.location.href);
+      localStorage.removeItem(emailLinkStorageKey);
+      window.history.replaceState({}, document.title, getAuthRedirectUrl());
+      setAuthMessage("Email berhasil diverifikasi. Menyiapkan dashboard...", "success");
+    }
+
+    async function initializeFirebase() {
+      const config = window.CODINGLEARN_FIREBASE_CONFIG;
       const googleButton = document.getElementById("google-login");
       const emailForm = document.getElementById("email-request-form");
-      const verifyForm = document.getElementById("email-verify-form");
       const warning = document.getElementById("auth-config-warning");
-      const supabaseLibrary = window.supabase;
       const disableAuth = message => {
         warning.textContent = message;
         warning.classList.remove("hidden");
         googleButton.disabled = true;
         emailForm.querySelector("button").disabled = true;
-        verifyForm.querySelector("button[type=submit]").disabled = true;
       };
-      if (!supabaseLibrary?.createClient) {
-        disableAuth("Library Supabase gagal dimuat. Periksa koneksi dan pemuatan CDN.");
+      if (!window.firebase?.initializeApp || !firebase.auth || !firebase.firestore || !firebase.storage) {
+        disableAuth("Firebase SDK gagal dimuat. Periksa koneksi dan pemuatan CDN.");
         return;
       }
-      if (!config?.supabaseUrl || !config?.supabaseAnonKey) {
-        disableAuth("Konfigurasi Supabase tidak ditemukan. Pastikan Pages memakai workflow GitHub Actions dan secrets SUPABASE_URL serta SUPABASE_ANON_KEY sudah diisi.");
+      const requiredConfig = ["apiKey", "authDomain", "projectId", "storageBucket", "messagingSenderId", "appId"];
+      if (!config || requiredConfig.some(key => !String(config[key] || "").trim())) {
+        disableAuth("Konfigurasi Firebase tidak ditemukan. Isi variabel FIREBASE_* di GitHub Actions agar login dan penyimpanan akun aktif.");
         return;
       }
 
-      supabaseClient = supabaseLibrary.createClient(config.supabaseUrl, config.supabaseAnonKey, {
-        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-      });
-      const authRedirectTo = new URL(window.location.pathname, window.location.origin).href;
+      firebase.initializeApp(config);
+      firebaseAuth = firebase.auth();
+      firebaseDb = firebase.firestore();
+      firebaseStorage = firebase.storage();
+      await firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
       googleButton.addEventListener("click", async () => {
         setAuthMessage("Mengarahkan ke Google...");
         try {
-          const { error } = await supabaseClient.auth.signInWithOAuth({
-            provider: "google",
-            options: { redirectTo: authRedirectTo }
-          });
-          if (error) throw error;
+          await firebaseAuth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());
         } catch (error) {
           console.error("Google SSO gagal.", error);
-          setAuthMessage(error.message || "Google SSO gagal. Periksa konfigurasi OAuth.", "error");
+          setAuthMessage(error.message || "Google SSO gagal. Periksa provider dan domain Firebase.", "error");
         }
       });
 
       emailForm.addEventListener("submit", async event => {
         event.preventDefault();
         const email = document.getElementById("email-address").value.trim();
-        const submitButton = document.getElementById("send-email-code");
+        const submitButton = document.getElementById("send-email-link");
         submitButton.disabled = true;
-        setAuthMessage("Mengirim kode verifikasi...");
+        setAuthMessage("Mengirim tautan masuk...");
         try {
-          const { error } = await supabaseClient.auth.signInWithOtp({
-            email,
-            options: { shouldCreateUser: true, emailRedirectTo: authRedirectTo }
+          localStorage.setItem(emailLinkStorageKey, email);
+          await firebaseAuth.sendSignInLinkToEmail(email, {
+            url: getAuthRedirectUrl(),
+            handleCodeInApp: true
           });
-          if (error) throw error;
-          document.getElementById("otp-panel").classList.remove("hidden");
-          setAuthMessage(`Kode verifikasi dikirim ke ${email}. Periksa inbox dan folder spam.`, "success");
-          document.getElementById("email-token").focus();
+          document.getElementById("email-link-notice").classList.remove("hidden");
+          setAuthMessage(`Tautan masuk dikirim ke ${email}. Buka dari browser yang sama.`, "success");
         } catch (error) {
-          console.error("Pengiriman kode email gagal.", error);
-          setAuthMessage(error.message || "Kode verifikasi gagal dikirim.", "error");
+          localStorage.removeItem(emailLinkStorageKey);
+          console.error("Pengiriman tautan email gagal.", error);
+          setAuthMessage(error.message || "Tautan masuk gagal dikirim.", "error");
         } finally {
           submitButton.disabled = false;
         }
       });
 
-      verifyForm.addEventListener("submit", async event => {
-        event.preventDefault();
-        const email = document.getElementById("email-address").value.trim();
-        const token = document.getElementById("email-token").value.trim();
-        setAuthMessage("Memverifikasi kode...");
-        try {
-          const { data, error } = await supabaseClient.auth.verifyOtp({ email, token, type: "email" });
-          if (error) throw error;
-          if (data.session) await enterDashboard(data.session);
-        } catch (error) {
-          console.error("Verifikasi email gagal.", error);
-          setAuthMessage(error.message || "Kode verifikasi tidak valid atau sudah kedaluwarsa.", "error");
+      let firstAuthEvent = true;
+      firebaseAuth.onAuthStateChanged(async user => {
+        if (firstAuthEvent) {
+          firstAuthEvent = false;
+          try {
+            await handleFirebaseEmailLink(user);
+          } catch (error) {
+            console.error("Pemrosesan tautan email Firebase gagal.", error);
+            if (firebaseAuth.currentUser) setProfileSettingsMessage(error.message || "Tautan email tidak valid.", "error");
+            else setAuthMessage(error.message || "Tautan email tidak valid atau kedaluwarsa.", "error");
+          }
+        }
+        const activeUser = firebaseAuth.currentUser;
+        if (activeUser?.emailVerified) {
+          await enterDashboard(normalizeFirebaseSession(activeUser));
+        } else {
+          if (activeUser && !activeUser.emailVerified) {
+            setAuthMessage("Verifikasi email diperlukan sebelum akun dapat digunakan.", "error");
+          }
+          showAuthView();
         }
       });
-
-      document.getElementById("change-email").addEventListener("click", () => {
-        document.getElementById("otp-panel").classList.add("hidden");
-        document.getElementById("email-token").value = "";
-        setAuthMessage("");
+      firebaseAuth.getRedirectResult().catch(error => {
+        console.error("Hasil redirect Google gagal diproses.", error);
+        setAuthMessage(error.message || "Login Google gagal.", "error");
       });
-      supabaseClient.auth.onAuthStateChange((_event, nextSession) => {
-        currentSession = nextSession;
-        window.setTimeout(() => {
-          if (nextSession) enterDashboard(nextSession);
-          else showAuthView();
-        }, 0);
-      });
-
-      const { data, error } = await supabaseClient.auth.getSession();
-      if (error) {
-        console.error("Sesi akun gagal dimuat.", error);
-        setAuthMessage(error.message || "Sesi akun gagal dimuat.", "error");
-        return;
-      }
-      if (data.session) await enterDashboard(data.session);
     }
 
     function renderCatalog() {
@@ -2078,13 +2188,9 @@
       document.getElementById("activity-view").innerHTML = '<article class="activity-card activity-content">Memuat progres soal...</article>';
       window.scrollTo({ top: 0, behavior: "smooth" });
       try {
-        const { data, error } = await supabaseClient
-          .from("unit_progress")
-          .select("question_index,correct_answers,answers,state,completed")
-          .eq("user_id", currentSession.user.id)
-          .eq("unit_id", activeUnit.id)
-          .maybeSingle();
-        if (error) throw error;
+        const snapshot = await userDocument(currentSession.user.id)
+          .collection("progress").doc(activeUnit.id).get();
+        const data = snapshot.exists ? snapshot.data() : null;
         if (data && !data.completed) {
           questionIndex = Math.min(data.question_index, activeUnit.questions.length - 1);
           correctAnswers = data.correct_answers || 0;
@@ -2102,7 +2208,7 @@
         console.error("Gagal memuat progres unit.", error);
         document.getElementById("activity-view").innerHTML = `<section class="result-card">
           <h2>Progres tidak dapat dimuat</h2>
-          <p class="result-message">${escapeHtml(error.message || "Periksa koneksi dan kebijakan RLS Supabase.")}</p>
+          <p class="result-message">${escapeHtml(error.message || "Periksa koneksi dan Firestore Rules.")}</p>
           <button class="button secondary" id="failed-load-back" type="button">Kembali ke dashboard</button>
         </section>`;
         document.getElementById("failed-load-back").addEventListener("click", () => returnToCourse(true));
@@ -2330,21 +2436,18 @@
       });
       try {
         if (activeUnit.type === "Exam") {
-          const { error } = await supabaseClient.rpc("complete_exam", {
-            p_attempt_id: activeAttemptId,
-            p_unit_id: activeUnit.id,
-            p_module_id: activeUnit.module,
-            p_correct_answers: correctAnswers,
-            p_easy_correct: difficultyCorrect.easy,
-            p_medium_correct: difficultyCorrect.medium,
-            p_hard_correct: difficultyCorrect.hard,
-            p_state: unitAnswers
+          await userDocument(currentSession.user.id).collection("examAttempts").doc(activeAttemptId).set({
+            unit_id: activeUnit.id,
+            module_id: activeUnit.module,
+            correct_answers: correctAnswers,
+            total_questions: total,
+            easy_correct: difficultyCorrect.easy,
+            medium_correct: difficultyCorrect.medium,
+            hard_correct: difficultyCorrect.hard,
+            score,
+            completed_at: new Date().toISOString()
           });
-          if (error) throw error;
-          progress[activeUnit.id] = {
-            completed: true, score, correct: correctAnswers, total,
-            questionIndex, answers: unitAnswers, activityType: "exam"
-          };
+          await saveUnitProgress(true, score);
         } else {
           await saveUnitProgress(true, score);
         }
@@ -2420,10 +2523,13 @@
       if (soundEnabled) playSfx("click");
     });
     initializeAccountInterface();
-    initializeSupabase().catch(error => {
-      console.error("Inisialisasi Supabase gagal.", error);
-      setAuthMessage(`Supabase gagal diinisialisasi: ${error.message || "periksa config.js dan koneksi jaringan"}`, "error");
-      document.getElementById("auth-config-warning").classList.remove("hidden");
+    initializeFirebase().catch(error => {
+      console.error("Inisialisasi Firebase gagal.", error);
+      const warning = document.getElementById("auth-config-warning");
+      warning.textContent = `Firebase gagal diinisialisasi: ${error.message || "periksa konfigurasi dan koneksi jaringan"}`;
+      warning.classList.remove("hidden");
+      document.getElementById("google-login").disabled = true;
+      document.getElementById("send-email-link").disabled = true;
     });
   </script>
 </body>
